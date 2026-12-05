@@ -1,0 +1,3657 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dayleth Boutique — Prendas en Tonos Pastel</title>
+  <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+  <!-- Librería para generar código de barras real en la factura -->
+  <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
+  <style>
+    :root {
+      --bg-pastel: #fdf7f9;
+      --surface: #ffffff;
+      --rose-soft: #f9e4ec;
+      --rose-accent: #e598b2;
+      --rose-dark: #9e3b52;
+      --rose-alert-bg: #fde8ec;
+      --rose-alert-text: #8f2d44;
+      --lavender-soft: #efe9fa;
+      --lavender-accent: #b8a4e3;
+      --mint-soft: #e3f5ee;
+      --mint-accent: #4fa382;
+      --peach-soft: #feefe4;
+      --peach-accent: #ebb288;
+      --text-main: #3c2f36;
+      --text-muted: #786670;
+      --border-pastel: #eddbe3;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --shadow-soft: 0 8px 24px rgba(158, 59, 82, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background: var(--bg-pastel);
+      color: var(--text-main);
+      line-height: 1.5;
+    }
+
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border-pastel);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: 0 4px 14px rgba(60, 47, 54, 0.04);
+    }
+
+    .nav-wrap {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 12px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-badge {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--rose-soft), var(--lavender-soft));
+      border: 1px solid var(--rose-accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      color: var(--rose-dark);
+    }
+
+    .brand h1 {
+      font-size: 1.15rem;
+      color: var(--text-main);
+    }
+
+    .brand span {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .nav-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .nav-btn {
+      border: 1px solid var(--border-pastel);
+      background: var(--bg-pastel);
+      color: var(--text-main);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .nav-btn:hover {
+      background: var(--rose-soft);
+    }
+
+    .nav-btn.active {
+      background: var(--lavender-soft);
+      border-color: var(--lavender-accent);
+      color: #463270;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .admin-trigger {
+      background: var(--lavender-soft);
+      color: #463270;
+      border: 1px solid var(--lavender-accent);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.83rem;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .admin-trigger:hover {
+      background: var(--lavender-accent);
+      color: #ffffff;
+    }
+
+    .cart-trigger {
+      background: var(--rose-dark);
+      color: #ffffff;
+      border: none;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.86rem;
+      cursor: pointer;
+    }
+
+    main {
+      max-width: 1180px;
+      margin: 22px auto 60px;
+      padding: 0 18px;
+    }
+
+    .alert-banner {
+      display: none;
+      margin-bottom: 16px;
+      padding: 12px 16px;
+      border-radius: var(--radius-sm);
+      font-size: 0.9rem;
+      font-weight: 600;
+      border: 1px solid transparent;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .alert-banner.show {
+      display: flex;
+    }
+
+    .alert-banner.error {
+      background: var(--rose-alert-bg);
+      color: var(--rose-alert-text);
+      border-color: #f0b2c0;
+    }
+
+    .alert-banner.success {
+      background: var(--mint-soft);
+      color: #235c46;
+      border-color: #a8dfc9;
+    }
+
+    .alert-banner.info {
+      background: var(--lavender-soft);
+      color: #44316b;
+      border-color: #cbbaf0;
+    }
+
+    .view-section {
+      display: none;
+    }
+
+    .view-section.active {
+      display: block;
+    }
+
+    .hero-card {
+      background: linear-gradient(135deg, var(--rose-soft), var(--lavender-soft) 55%, var(--mint-soft));
+      border: 1px solid var(--border-pastel);
+      border-radius: var(--radius-md);
+      padding: 28px;
+      box-shadow: var(--shadow-soft);
+      margin-bottom: 22px;
+    }
+
+    .hero-card h2 {
+      font-size: 1.6rem;
+      color: var(--rose-dark);
+      margin-bottom: 8px;
+    }
+
+    .hero-card p {
+      color: var(--text-main);
+      max-width: 760px;
+      margin-bottom: 16px;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .btn-primary {
+      background: var(--rose-dark);
+      color: #ffffff;
+      border: none;
+      padding: 10px 18px;
+      border-radius: var(--radius-sm);
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-secondary {
+      background: #ffffff;
+      color: var(--rose-dark);
+      border: 1px solid var(--rose-accent);
+      padding: 10px 18px;
+      border-radius: var(--radius-sm);
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-mint {
+      background: var(--mint-accent);
+      color: #ffffff;
+      border: none;
+      padding: 10px 16px;
+      border-radius: var(--radius-sm);
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.85rem;
+    }
+
+    .btn-lavender {
+      background: #6b52a3;
+      color: #ffffff;
+      border: none;
+      padding: 10px 16px;
+      border-radius: var(--radius-sm);
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.85rem;
+    }
+
+    .mv-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+
+    .mv-card {
+      background: var(--surface);
+      border: 1px solid var(--border-pastel);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .mv-card.mission {
+      border-top: 4px solid var(--rose-accent);
+    }
+
+    .mv-card.vision {
+      border-top: 4px solid var(--lavender-accent);
+    }
+
+    .mv-badge {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    .mv-card.mission .mv-badge {
+      background: var(--rose-soft);
+      color: var(--rose-dark);
+    }
+
+    .mv-card.vision .mv-badge {
+      background: var(--lavender-soft);
+      color: #463270;
+    }
+
+    .mv-card p {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+
+    .summary-box {
+      background: var(--surface);
+      border: 1px solid var(--border-pastel);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .summary-box h3 {
+      font-size: 0.98rem;
+      color: var(--rose-dark);
+      margin-bottom: 6px;
+    }
+
+    .summary-box p {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .home-panel {
+      background: var(--surface);
+      border: 1px solid var(--border-pastel);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      box-shadow: var(--shadow-soft);
+      margin-bottom: 22px;
+    }
+
+    .home-panel h3 {
+      font-size: 1.08rem;
+      color: var(--rose-dark);
+      margin-bottom: 12px;
+    }
+
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+    }
+
+    .step-card {
+      background: var(--bg-pastel);
+      border: 1px solid var(--border-pastel);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+    }
+
+    .step-num {
+      display: inline-block;
+      background: var(--lavender-soft);
+      color: #463270;
+      font-weight: 800;
+      font-size: 0.76rem;
+      padding: 2px 9px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+
+    .step-card h4 {
+      font-size: 0.92rem;
+      color: var(--rose-dark);
+      margin-bottom: 4px;
+    }
+
+    .step-card p {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .catalog-header {
+      background: var(--surface);
+      border: 1px solid var(--border-pastel);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      margin-bottom: 18px;
+    }
+
+    .filter-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .chip-btn {
+      border: 1px solid var(--border-pastel);
+      background: var(--bg-pastel);
+      color: var(--text-main);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .chip-btn.active {
+      background: var(--rose-soft);
+      border-color: var(--rose-accent);
+      color: var(--rose-dark);
+    }
+
+    .section-title {
+      font-size: 1.15rem;
+      color: var(--rose-dark);
+      margin: 18px 0 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 16px;
+      align-items: start;
+    }
+
+    .item-card {
+      background: var(--surface);
+      border: 1px solid var(--border-pastel);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: var(--shadow-soft);
+      overflow: hidden;
+      isolation: isolate;
+    }
+
+    .product-img-wrap {
+      position: relative;
+      width: 100%;
+      height: 205px;
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      background: var(--bg-pastel);
+      border: 1px solid var(--border-pastel);
+      margin-bottom: 12px;
+    }
+
+    .product-img-wrap img.base-photo {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .product-color-badge {
+      position: absolute;
+      bottom: 8px;
+      left: 8px;
+      z-index: 2;
+      background: rgba(255, 255, 255, 0.94);
+      border: 1px solid var(--border-pastel);
+      border-radius: 999px;
+      padding: 3px 9px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--text-main);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      box-shadow: 0 2px 8px rgba(60, 47, 54, 0.08);
+    }
+
+    .cart-thumb-wrap {
+      position: relative;
+      width: 48px;
+      height: 48px;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid var(--border-pastel);
+      flex-shrink: 0;
+    }
+
+    .cart-thumb {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .admin-thumb {
+      width: 42px;
+      height: 42px;
+      border-radius: 6px;
+      object-fit: cover;
+      border: 1px solid var(--border-pastel);
+      display: block;
+    }
+
+    .item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .tag-cat {
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--mint-soft);
+      color: #245c47;
+    }
+
+    .tag-quota {
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .item-card h4 {
+      font-size: 1rem;
+      margin-bottom: 6px;
+      color: var(--text-main);
+    }
+
+    .item-card p {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+
+    /* ESTILOS DE SELECTORES DE TALLA Y COLOR */
+    .variant-box {
+      background: var(--bg-pastel);
+      border: 1px solid var(--border-pastel);
+      border-radius: var(--radius-sm);
+      padding: 10px;
+      margin-bottom: 12px;
+      font-size: 0.78rem;
+    }
+
+    .variant-group {
+      margin-bottom: 8px;
+    }
+
+    .variant-group:last-child {
+      margin-bottom: 0;
+    }
+
+    .variant-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 4px;
+    }
+
+    .variant-label span {
+      font-weight: 600;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .variant-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .v-pill {
+      border: 1px solid var(--border-pastel);
+      background: #ffffff;
+      color: var(--text-main);
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: 0.15s;
+    }
+
+    .v-pill:hover:not(:disabled) {
+      border-color: var(--rose-accent);
+      background: var(--rose-soft);
+    }
+
+    .v-pill.selected {
+      background: var(--rose-dark);
+      color: #ffffff;
+      border-color: var(--rose-dark);
+    }
+
+    .v-pill:disabled,
+    .v-pill.sold-out {
+      opacity: 0.45;
+      text-decoration: line-through;
+      cursor: not-allowed;
+      background: #f3ecee;
+    }
+
+    .color-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      border: 1px solid rgba(0, 0, 0, 0.25);
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .variant-stock-note {
+      margin-top: 6px;
+      padding-top: 5px;
+      border-top: 1px dashed var(--border-pastel);
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: #245c47;
+    }
+
+    .variant-stock-note.out {
+      color: var(--rose-alert-text);
+    }
+
+    .item-footer {
+      border-top: 1px dashed var(--border-pastel);
+      padding-top: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .price-tag {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--rose-dark);
+    }
+
+    .btn-add {
+      background: var(--rose-soft);
+      color: var(--rose-dark);
+      border: 1px solid var(--rose-accent);
+      padding: 7px 12px;
+      border-radius: var(--radius-sm);
+      font-weight: 700;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+
+    .btn-add:hover {
+      background: var(--rose-accent);
+      color: #ffffff;
+    }
+
+    .btn-add:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .checkout-card {
+      background: var(--surface);
+      border: 1px solid var(--border-pastel);
+      border-radius: var(--radius-md);
+      padding: 22px;
+      box-shadow: var(--shadow-soft);
+      max-width: 820px;
+      margin: 0 auto;
+    }
+
+    .checkout-note {
+      background: var(--lavender-soft);
+      border: 1px solid var(--lavender-accent);
+      color: #3d2c63;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 0.88rem;
+      font-weight: 600;
+      margin-bottom: 16px;
+    }
+
+    .order-recap {
+      background: var(--bg-pastel);
+      border: 1px solid var(--border-pastel);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      margin-bottom: 16px;
+      font-size: 0.86rem;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+      color: var(--text-main);
+    }
+
+    .field input,
+    .field select,
+    .field textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid var(--border-pastel);
+      border-radius: var(--radius-sm);
+      background: #ffffff;
+      font-size: 0.88rem;
+      color: var(--text-main);
+    }
+
+    .field input.input-valid {
+      border-color: var(--mint-accent);
+      background: #f6fcf9;
+    }
+
+    .field input.input-invalid {
+      border-color: #d9536f;
+      background: #fff6f8;
+    }
+
+    .field-hint {
+      display: block;
+      font-size: 0.74rem;
+      margin-top: 4px;
+      font-weight: 600;
+    }
+
+    .field-hint.ok {
+      color: #235c46;
+    }
+
+    .field-hint.err {
+      color: var(--rose-alert-text);
+    }
+
+    .pay-box {
+      background: var(--rose-soft);
+      border: 1px solid var(--border-pastel);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+      margin-bottom: 16px;
+    }
+
+    .pay-box h4 {
+      font-size: 0.92rem;
+      color: var(--rose-dark);
+      margin-bottom: 10px;
+    }
+
+    .checkout-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .btn-confirm-pay {
+      background: var(--mint-accent);
+      color: #ffffff;
+      border: none;
+      padding: 11px 18px;
+      border-radius: var(--radius-sm);
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-reject-pay {
+      background: var(--rose-alert-bg);
+      color: var(--rose-alert-text);
+      border: 1px solid #f0b2c0;
+      padding: 11px 18px;
+      border-radius: var(--radius-sm);
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .orders-table-wrap {
+      margin-top: 22px;
+      background: var(--surface);
+      border: 1px solid var(--border-pastel);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      box-shadow: var(--shadow-soft);
+      overflow-x: auto;
+    }
+
+    .orders-table-wrap h3 {
+      font-size: 1.05rem;
+      color: var(--rose-dark);
+      margin-bottom: 10px;
+    }
+
+    table.orders-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.83rem;
+    }
+
+    table.orders-table th,
+    table.orders-table td {
+      padding: 10px 8px;
+      border-bottom: 1px solid var(--border-pastel);
+      text-align: left;
+      vertical-align: middle;
+    }
+
+    table.orders-table th {
+      background: var(--bg-pastel);
+      color: var(--rose-dark);
+      font-weight: 700;
+    }
+
+    .mail-layout {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      gap: 16px;
+    }
+
+    @media (max-width: 760px) {
+      .mail-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .mail-list,
+    .mail-viewer {
+      background: var(--surface);
+      border: 1px solid var(--border-pastel);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .mail-entry {
+      width: 100%;
+      text-align: left;
+      background: var(--bg-pastel);
+      border: 1px solid var(--border-pastel);
+      border-radius: var(--radius-sm);
+      padding: 10px;
+      margin-bottom: 8px;
+      cursor: pointer;
+    }
+
+    .mail-entry.selected {
+      background: var(--lavender-soft);
+      border-color: var(--lavender-accent);
+    }
+
+    /* ESTILOS DE FACTURA CON RUC Y CÓDIGO DE BARRAS */
+    .invoice-paper {
+      border: 1px solid var(--border-pastel);
+      border-radius: var(--radius-sm);
+      padding: 20px;
+      background: #ffffff;
+      margin-top: 10px;
+    }
+
+    .invoice-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 14px;
+      border-bottom: 2px solid var(--rose-soft);
+      padding-bottom: 14px;
+      margin-bottom: 14px;
+    }
+
+    .invoice-company h3 {
+      color: var(--rose-dark);
+      font-size: 1.2rem;
+      margin-bottom: 2px;
+    }
+
+    .invoice-ruc-badge {
+      display: inline-block;
+      background: var(--lavender-soft);
+      color: #463270;
+      border: 1px solid var(--lavender-accent);
+      font-weight: 800;
+      font-size: 0.82rem;
+      padding: 3px 10px;
+      border-radius: 6px;
+      margin: 4px 0;
+    }
+
+    .invoice-barcode-box {
+      text-align: center;
+      background: var(--bg-pastel);
+      border: 1px solid var(--border-pastel);
+      border-radius: var(--radius-sm);
+      padding: 8px 12px;
+    }
+
+    .invoice-barcode-box svg {
+      max-width: 210px;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+    }
+
+    .invoice-meta-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+      background: var(--bg-pastel);
+      padding: 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-pastel);
+      margin-bottom: 14px;
+      font-size: 0.83rem;
+    }
+
+    .invoice-items-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.83rem;
+      margin-bottom: 14px;
+    }
+
+    .invoice-items-table th,
+    .invoice-items-table td {
+      padding: 8px;
+      border-bottom: 1px solid var(--border-pastel);
+      text-align: left;
+    }
+
+    .invoice-items-table th {
+      background: var(--rose-soft);
+      color: var(--rose-dark);
+    }
+
+    .invoice-totals {
+      margin-left: auto;
+      max-width: 260px;
+      font-size: 0.86rem;
+    }
+
+    .invoice-totals div {
+      display: flex;
+      justify-content: space-between;
+      padding: 3px 0;
+    }
+
+    .invoice-totals .grand-total {
+      border-top: 2px solid var(--rose-accent);
+      margin-top: 4px;
+      padding-top: 6px;
+      font-size: 1rem;
+      color: var(--rose-dark);
+    }
+
+    .status-tag {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .status-tag.ok {
+      background: var(--mint-soft);
+      color: #215742;
+    }
+
+    .status-tag.pending {
+      background: var(--peach-soft);
+      color: #8a4b1f;
+    }
+
+    .status-tag.no {
+      background: var(--rose-alert-bg);
+      color: var(--rose-alert-text);
+    }
+
+    .mail-action-box {
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: var(--radius-sm);
+      background: var(--peach-soft);
+      border: 1px solid var(--peach-accent);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .btn-deadline-badge {
+      background: var(--rose-alert-bg);
+      color: var(--rose-alert-text);
+      border: 1px solid #f0b2c0;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      font-weight: 700;
+      font-size: 0.84rem;
+      cursor: default;
+    }
+
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(60, 47, 54, 0.35);
+      display: none;
+      justify-content: flex-end;
+      z-index: 90;
+    }
+
+    .drawer-backdrop.open {
+      display: flex;
+    }
+
+    .drawer-panel {
+      width: 100%;
+      max-width: 410px;
+      background: var(--surface);
+      height: 100%;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow-y: auto;
+    }
+
+    .cart-row {
+      border: 1px solid var(--border-pastel);
+      background: var(--bg-pastel);
+      border-radius: var(--radius-sm);
+      padding: 10px;
+      margin-bottom: 10px;
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+    }
+
+    .qty-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .qty-btn {
+      width: 26px;
+      height: 26px;
+      border: 1px solid var(--border-pastel);
+      background: #ffffff;
+      border-radius: 6px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-remove-item {
+      margin-left: auto;
+      background: var(--rose-alert-bg);
+      color: var(--rose-alert-text);
+      border: 1px solid #f0b2c0;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* ESTILOS ADMINISTRADOR */
+    .admin-login-box {
+      max-width: 420px;
+      margin: 24px auto;
+      background: var(--surface);
+      border: 1px solid var(--border-pastel);
+      border-radius: var(--radius-md);
+      padding: 24px;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .admin-login-box h2 {
+      color: var(--rose-dark);
+      font-size: 1.25rem;
+      margin-bottom: 6px;
+    }
+
+    .admin-header-bar {
+      background: linear-gradient(135deg, var(--lavender-soft), var(--rose-soft));
+      border: 1px solid var(--border-pastel);
+      border-radius: var(--radius-md);
+      padding: 18px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .admin-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border-pastel);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .kpi-card span {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .kpi-card strong {
+      font-size: 1.4rem;
+      color: var(--rose-dark);
+    }
+
+    .add-product-panel {
+      background: var(--surface);
+      border: 1px solid var(--border-pastel);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      box-shadow: var(--shadow-soft);
+      margin-bottom: 20px;
+    }
+
+    .add-product-panel h3 {
+      font-size: 1.05rem;
+      color: var(--rose-dark);
+      margin-bottom: 12px;
+    }
+
+    .stock-input {
+      width: 68px;
+      padding: 5px 8px;
+      border: 1px solid var(--border-pastel);
+      border-radius: 6px;
+      text-align: center;
+      font-weight: 700;
+    }
+
+    .btn-mini {
+      border: 1px solid var(--border-pastel);
+      background: var(--bg-pastel);
+      color: var(--text-main);
+      padding: 4px 9px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-mini:hover {
+      background: var(--rose-soft);
+    }
+
+    @media print {
+      header, .mail-list, .orders-table-wrap, .mail-action-box, .no-print {
+        display: none !important;
+      }
+      .mail-layout {
+        display: block;
+      }
+      .mail-viewer {
+        border: none;
+        box-shadow: none;
+        padding: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="nav-wrap">
+      <div class="brand">
+        <div class="brand-badge">DB</div>
+        <div>
+          <h1>Dayleth Boutique</h1>
+          <span>RUC: <strong id="headerCompanyRuc">0993482715001</strong> · Prendas y Accesorios</span>
+        </div>
+      </div>
+
+      <nav class="nav-tabs">
+        <button class="nav-btn active" data-view="inicio" onclick="navigateTo('inicio')">Inicio</button>
+        <button class="nav-btn" data-view="catalogo" onclick="navigateTo('catalogo')">Catálogo de Productos</button>
+        <button class="nav-btn" data-view="checkout" onclick="navigateTo('checkout')">Checkout & Pago</button>
+        <button class="nav-btn" data-view="correo" onclick="navigateTo('correo')">Facturas y Correos (<span id="navMailCount">0</span>)</button>
+      </nav>
+
+      <div class="header-actions">
+        <button class="admin-trigger" id="navAdminBtn" onclick="navigateTo('admin')">
+          Administrador
+        </button>
+        <button class="cart-trigger" onclick="toggleCart(true)">
+          Carrito (<span id="navCartCount">0</span>) · $<span id="navCartTotal">0.00</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div id="alertBanner" class="alert-banner" role="alert">
+      <span id="alertText"></span>
+      <button onclick="hideAlert()" style="background:none;border:none;font-weight:800;cursor:pointer;color:inherit;">✕</button>
+    </div>
+
+    <!-- VISTA INICIO -->
+    <section id="view-inicio" class="view-section active">
+      <div class="hero-card">
+        <h2>Bienvenida a Dayleth Boutique</h2>
+        <p>
+          Descubre prendas delicadas en tonos pastel: blusas, camisas, vestidos, abrigos y accesorios seleccionados con tallas y colores disponibles en tiempo real.
+          Cada pedido admite hasta 3 prendas por categoría, descuenta el stock automáticamente al seleccionarlas e incluye factura con código de barras.
+        </p>
+        <div class="hero-actions">
+          <button class="btn-primary" onclick="navigateTo('catalogo')">Explorar Productos</button>
+          <button class="btn-secondary" onclick="toggleCart(true)">Ver mi Carrito</button>
+          <button class="btn-secondary" onclick="navigateTo('correo')">Ver Facturas y Pedidos</button>
+        </div>
+      </div>
+
+      <div class="mv-grid">
+        <div class="mv-card mission">
+          <span class="mv-badge">Nuestra Misión</span>
+          <p>
+            Ofrecer prendas de moda en tonos pastel con calidez, detalle y excelencia, brindando una experiencia de compra cercana, clara y confiable en cada pedido.
+          </p>
+        </div>
+        <div class="mv-card vision">
+          <span class="mv-badge">Nuestra Visión</span>
+          <p>
+            Consolidarnos como una boutique referente en moda femenina pastel, reconocida por la calidad de nuestras piezas y una atención digital ágil y transparente para cada clienta(e).
+          </p>
+        </div>
+      </div>
+
+      <div class="summary-grid">
+        <div class="summary-box">
+          <h3>Tallas, Colores e Inventario Real</h3>
+          <p>Consulta al instante las tallas y colores disponibles de cada prenda y reserva tu combinación exacta.</p>
+        </div>
+        <div class="summary-box">
+          <h3>Facturación con Código de Barras</h3>
+          <p>Cada compra valida tu documento de identidad y genera su comprobante con RUC empresarial, IVA (15%) y código de barras único.</p>
+        </div>
+      </div>
+
+      <div class="home-panel">
+        <h3>¿Cómo Funciona tu Pedido?</h3>
+        <div class="steps-grid">
+          <div class="step-card">
+            <span class="step-num">Paso 1</span>
+            <h4>Elige Talla, Color y Prenda</h4>
+            <p>Selecciona la talla y color disponibles; el stock se descuenta automáticamente (máx. 3 unidades por categoría).</p>
+          </div>
+          <div class="step-card">
+            <span class="step-num">Paso 2</span>
+            <h4>Completa Checkout y Pago</h4>
+            <p>Ingresa tus datos reales (cédula o RUC validado), revisa el pedido y registra el pago con tarjeta o transferencia.</p>
+          </div>
+          <div class="step-card">
+            <span class="step-num">Paso 3</span>
+            <h4>Factura y Correo</h4>
+            <p>Se genera tu factura con RUC y código de barras, y se envía la notificación a tu correo.</p>
+          </div>
+          <div class="step-card">
+            <span class="step-num">Paso 4</span>
+            <h4>Confirma en 24 Horas</h4>
+            <p>Tienes hasta 24 horas para confirmar el pedido; si vence el plazo o lo cancelas, se repone el stock.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VISTA CATÁLOGO (SOLO PRODUCTOS) -->
+    <section id="view-catalogo" class="view-section">
+      <div class="catalog-header">
+        <strong>Catálogo de Productos — Dayleth Boutique</strong>
+        <p style="font-size:0.84rem;color:var(--text-muted);margin-top:4px;">
+          Selecciona la <strong>talla</strong> y el <strong>color disponible</strong> en cada prenda de manera independiente. La imagen de cada prenda conserva su color original. Tope máximo: 3 prendas por categoría.
+        </p>
+
+        <div class="filter-group" id="productFilters"></div>
+      </div>
+
+      <div class="section-title">
+        <span>Productos y Prendas Disponibles</span>
+        <span style="font-size:0.8rem;color:var(--text-muted);">Máx. 3 por categoría</span>
+      </div>
+      <div class="cards-grid" id="productsGrid"></div>
+    </section>
+
+    <!-- VISTA CHECKOUT & PAGO -->
+    <section id="view-checkout" class="view-section">
+      <div class="checkout-card">
+        <div class="checkout-note">
+          CHECKOUT Y PAGO: Revisa el detalle de tus prendas reservadas (talla y color), completa tus datos reales y registra el pago para generar tu factura.
+        </div>
+
+        <div class="order-recap" id="checkoutSummaryBox">
+          Tu carrito está vacío. Agrega productos desde el catálogo antes de confirmar.
+        </div>
+
+        <form id="checkoutForm" onsubmit="return false;">
+          <div class="form-grid">
+            <div class="field">
+              <label for="cliName">Nombre completo / Razón Social</label>
+              <input id="cliName" type="text" placeholder="Ej. Camila Paredes" required />
+            </div>
+            <div class="field">
+              <label for="cliCedula">Cédula (10 dígitos) o RUC (13 dígitos)</label>
+              <input
+                id="cliCedula"
+                type="text"
+                maxlength="13"
+                inputmode="numeric"
+                placeholder="Ej. 0912345678"
+                oninput="handleLiveCedulaInput(this)"
+                required
+              />
+              <small id="cedulaValidationHint" class="field-hint"></small>
+            </div>
+            <div class="field">
+              <label for="cliEmail">Correo electrónico válido</label>
+              <input id="cliEmail" type="email" placeholder="cliente@correo.com" required />
+            </div>
+            <div class="field">
+              <label for="cliPhone">Teléfono de contacto</label>
+              <input id="cliPhone" type="tel" placeholder="Ej. 0991234567" required />
+            </div>
+            <div class="field">
+              <label for="payType">Método de pago</label>
+              <select id="payType" onchange="switchPaymentFields()">
+                <option value="Tarjeta">Tarjeta de Crédito / Débito</option>
+                <option value="Cuenta">Transferencia / Cuenta Bancaria</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="cardPaymentFields" class="pay-box">
+            <h4>Datos de Pago — Tarjeta</h4>
+            <div class="form-grid" style="margin-bottom:0;">
+              <div class="field">
+                <label for="cardNumber">Número de tarjeta</label>
+                <input id="cardNumber" type="text" maxlength="19" placeholder="4532 •••• •••• 8891" />
+              </div>
+              <div class="field">
+                <label for="cardHolder">Titular de la tarjeta</label>
+                <input id="cardHolder" type="text" placeholder="Nombre como figura en la tarjeta" />
+              </div>
+              <div class="field">
+                <label for="cardExpiry">Vencimiento y CVV</label>
+                <input id="cardExpiry" type="text" placeholder="08/29 · 412" />
+              </div>
+            </div>
+          </div>
+
+          <div id="bankPaymentFields" class="pay-box" style="display:none;">
+            <h4>Datos de Pago — Cuenta Bancaria / Transferencia</h4>
+            <div class="form-grid" style="margin-bottom:0;">
+              <div class="field">
+                <label for="bankName">Banco</label>
+                <input id="bankName" type="text" placeholder="Ej. Banco Pichincha / Guayaquil" />
+              </div>
+              <div class="field">
+                <label for="bankAccount">Número de cuenta</label>
+                <input id="bankAccount" type="text" placeholder="Ej. 2204589123" />
+              </div>
+              <div class="field">
+                <label for="transferRef">Comprobante o referencia</label>
+                <input id="transferRef" type="text" placeholder="Ej. REF-984512" />
+              </div>
+            </div>
+          </div>
+
+          <div class="checkout-buttons">
+            <button type="button" class="btn-confirm-pay" onclick="processOrderDecision('CONFIRMADO')">
+              Registrar Pago Aprobado y Generar Factura
+            </button>
+            <button type="button" class="btn-reject-pay" onclick="processOrderDecision('RECHAZADO')">
+              Registrar Pago Rechazado
+            </button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- VISTA FACTURAS, PEDIDOS Y CORREO -->
+    <section id="view-correo" class="view-section">
+      <div class="mail-layout">
+        <div class="mail-list">
+          <strong style="display:block;margin-bottom:10px;color:var(--rose-dark);">Facturas y Pedidos Emitidos</strong>
+          <div id="mailListView"></div>
+        </div>
+
+        <div class="mail-viewer" id="mailDetailView"></div>
+      </div>
+
+      <div class="orders-table-wrap">
+        <h3>Registro de Pedidos</h3>
+        <table class="orders-table">
+          <thead>
+            <tr>
+              <th>Identificador</th>
+              <th>Fecha</th>
+              <th>Detalle de Prendas (Talla y Color)</th>
+              <th>Estado</th>
+              <th>Total</th>
+            </tr>
+          </thead>
+          <tbody id="ordersTableBody">
+            <tr>
+              <td colspan="5" style="color:var(--text-muted);">Aún no se han registrado pedidos.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- VISTA ADMINISTRADOR -->
+    <section id="view-admin" class="view-section">
+      <!-- FORMULARIO LOGIN ADMIN -->
+      <div id="adminLoginView" class="admin-login-box">
+        <h2>Acceso Administrador</h2>
+        <p style="font-size:0.84rem;color:var(--text-muted);margin-bottom:14px;">
+          Ingresa tus credenciales para agregar productos, gestionar tallas/colores en tiempo real y descargar reportes de ventas.
+        </p>
+        <form onsubmit="handleAdminLogin(event)">
+          <div class="field" style="margin-bottom:12px;">
+            <label for="adminUser">Usuario administrador</label>
+            <input id="adminUser" type="text" placeholder="admin" required />
+          </div>
+          <div class="field" style="margin-bottom:14px;">
+            <label for="adminPass">Contraseña</label>
+            <input id="adminPass" type="password" placeholder="••••••••" required />
+          </div>
+          <button type="submit" class="btn-primary" style="width:100%;">Ingresar al Panel</button>
+        </form>
+      </div>
+
+      <!-- PANEL PRIVADO ADMIN -->
+      <div id="adminDashboardView" style="display:none;">
+        <div class="admin-header-bar">
+          <div>
+            <h2 style="font-size:1.25rem;color:var(--rose-dark);">Panel de Administración — Dayleth Boutique</h2>
+            <p style="font-size:0.84rem;color:var(--text-main);">
+              RUC Empresa: <strong>0993482715001</strong> · Alta permanente de productos, tallas, colores, inventario y reportes.
+            </p>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;">
+            <button type="button" class="btn-mint" onclick="downloadOrdersCSV('CONFIRMADO')">
+              Descargar Ventas Confirmadas (CSV)
+            </button>
+            <button type="button" class="btn-lavender" onclick="downloadOrdersCSV('TODOS')">
+              Descargar Todos los Pedidos (CSV)
+            </button>
+            <button type="button" class="btn-secondary" onclick="handleAdminLogout()">
+              Cerrar Sesión
+            </button>
+          </div>
+        </div>
+
+        <div class="admin-kpi-grid" id="adminKpiGrid"></div>
+
+        <!-- FORMULARIO PARA INGRESAR NUEVOS PRODUCTOS -->
+        <div class="add-product-panel">
+          <h3>+ Ingresar Nuevo Producto al Catálogo (Guardado Permanente)</h3>
+          <form onsubmit="handleAddNewProduct(event)">
+            <div class="form-grid">
+              <div class="field">
+                <label for="newProdCode">Código del Producto</label>
+                <input id="newProdCode" type="text" placeholder="Ej. PRD-08" required />
+              </div>
+              <div class="field">
+                <label for="newProdName">Nombre de la Prenda</label>
+                <input id="newProdName" type="text" placeholder="Ej. Falda Plisada Rosa Pastel" required />
+              </div>
+              <div class="field">
+                <label for="newProdCategory">Categoría</label>
+                <input id="newProdCategory" type="text" list="categorySuggestions" placeholder="Ej. Blusas, Camisas, Vestidos..." required />
+                <datalist id="categorySuggestions">
+                  <option value="Blusas"></option>
+                  <option value="Camisas"></option>
+                  <option value="Vestidos"></option>
+                  <option value="Abrigos"></option>
+                  <option value="Faldas"></option>
+                  <option value="Pantalones"></option>
+                  <option value="Conjuntos"></option>
+                  <option value="Adicional"></option>
+                  <option value="Accesorios"></option>
+                </datalist>
+              </div>
+              <div class="field">
+                <label for="newProdPrice">Precio Unitario ($)</label>
+                <input id="newProdPrice" type="number" step="0.01" min="0.50" placeholder="Ej. 29.90" required />
+              </div>
+              <div class="field">
+                <label for="newProdSizes">Tallas (separadas por coma)</label>
+                <input id="newProdSizes" type="text" placeholder="Ej. XS, S, M, L" value="S, M, L" required />
+              </div>
+              <div class="field">
+                <label for="newProdColors">Colores (separados por coma)</label>
+                <input id="newProdColors" type="text" placeholder="Ej. Rosa Pastel, Blanco Marfil, Celeste Pastel" value="Rosa Pastel, Lavanda, Menta Suave" required />
+              </div>
+              <div class="field">
+                <label for="newProdStock">Stock Inicial Total (Unidades)</label>
+                <input id="newProdStock" type="number" min="1" step="1" placeholder="Ej. 12" required />
+              </div>
+              <div class="field">
+                <label for="newProdImage">URL de Imagen (opcional)</label>
+                <input id="newProdImage" type="url" placeholder="https://i.ibb.co/..." />
+              </div>
+            </div>
+            <div class="field" style="margin-bottom:12px;">
+              <label for="newProdDesc">Descripción de la prenda</label>
+              <input id="newProdDesc" type="text" placeholder="Ej. Falda midi con caída suave y cintura elástica en tono rosa pastel." required />
+            </div>
+            <button type="submit" class="btn-primary">Guardar y Publicar Producto</button>
+          </form>
+        </div>
+
+        <div class="orders-table-wrap" style="margin-top:0;">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;">
+            <h3 style="margin:0;">Inventario Actualizado de Productos (Tallas, Colores y Stock)</h3>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn-mini" onclick="downloadInventoryCSV()">
+                Descargar Inventario (CSV)
+              </button>
+              <button type="button" class="btn-mini" style="color:var(--rose-dark);" onclick="resetDefaultInventory()">
+                Restablecer Stock Base
+              </button>
+            </div>
+          </div>
+
+          <table class="orders-table">
+            <thead>
+              <tr>
+                <th>Img.</th>
+                <th>Código</th>
+                <th>Nombre de Prenda</th>
+                <th>Tallas / Colores Disponibles</th>
+                <th>Precio Unit.</th>
+                <th>Stock Total</th>
+                <th>Ajuste Rápido</th>
+                <th>Acción</th>
+              </tr>
+            </thead>
+            <tbody id="adminInventoryBody"></tbody>
+          </table>
+        </div>
+
+        <div class="orders-table-wrap">
+          <h3>Historial Detallado de Pedidos y Ventas</h3>
+          <table class="orders-table">
+            <thead>
+              <tr>
+                <th>Factura / Pedido</th>
+                <th>Fecha</th>
+                <th>Cliente / Cédula-RUC</th>
+                <th>Método de Pago</th>
+                <th>Detalle de Compra</th>
+                <th>Estado</th>
+                <th>Total</th>
+              </tr>
+            </thead>
+            <tbody id="adminSalesBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- PANEL LATERAL CARRITO -->
+  <div id="cartDrawer" class="drawer-backdrop" onclick="if(event.target===this) toggleCart(false)">
+    <div class="drawer-panel">
+      <div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+          <strong style="color:var(--rose-dark);font-size:1.05rem;">Tu Carrito de Compra</strong>
+          <button onclick="toggleCart(false)" style="background:none;border:none;font-size:1.1rem;cursor:pointer;">✕</button>
+        </div>
+        <p style="font-size:0.78rem;color:var(--text-muted);margin-bottom:12px;">
+          Las prendas seleccionadas (con su talla y color) ya están descontadas del stock. Si las eliminas, regresan al inventario.
+        </p>
+        <div id="cartItemsContainer"></div>
+      </div>
+
+      <div style="border-top:1px solid var(--border-pastel);padding-top:12px;">
+        <div style="display:flex;justify-content:space-between;font-size:0.86rem;margin-bottom:4px;">
+          <span>Subtotal:</span>
+          <strong>$<span id="drawerSubtotal">0.00</span></strong>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:0.86rem;margin-bottom:4px;">
+          <span>IVA (15%):</span>
+          <strong>$<span id="drawerTax">0.00</span></strong>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:1rem;color:var(--rose-dark);margin-bottom:12px;">
+          <strong>Total:</strong>
+          <strong>$<span id="drawerTotal">0.00</span></strong>
+        </div>
+        <button class="btn-primary" style="width:100%;" onclick="goToCheckout()">Ir a Checkout y Pago</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    emailjs.init({
+      publicKey: "K7JBXJ2VLLkMkHBhR"
+    });
+
+    // DATOS DE LA EMPRESA
+    const COMPANY_NAME = "DAYLETH BOUTIQUE";
+    const COMPANY_RUC = "0993482715001";
+    const COMPANY_ADDRESS = "Av. Principal y Calle Pastel, Local 12 · Guayaquil, Ecuador";
+    const COMPANY_PHONE = "099-845-2310 · pedidos@daylethboutique.com";
+
+    const EMAILJS_SERVICE_ID = "service_qcasq8u";
+    const EMAILJS_TEMPLATE_ID = "template_4u2gioi";
+    const STORAGE_KEY = "dayleth_boutique_emails_v9";
+    const PRODUCTS_STORAGE_KEY = "dayleth_boutique_products_v9";
+    const CUSTOM_PRODUCTS_KEY = "dayleth_boutique_custom_products_v9";
+    const CART_STORAGE_KEY = "dayleth_boutique_cart_v9";
+    const ADMIN_SESSION_KEY = "dayleth_boutique_admin_logged";
+    const TWENTY_FOUR_HOURS_MS = 24 * 60 * 60 * 1000;
+    const MAX_PER_CATEGORY = 3;
+
+    // CREDENCIALES DE ADMINISTRADOR
+    const ADMIN_USER = "admin";
+    const ADMIN_PASS = "dayleth2026";
+
+    // Mapa de colores visuales pastel para los indicadores de color
+    const COLOR_HEX_MAP = {
+      "Rosa Empolvado": "#f2b8cb",
+      "Rosa Pastel": "#f7cad9",
+      "Blanco Marfil": "#fbf8f3",
+      "Menta Suave": "#bde8d7",
+      "Celeste Pastel": "#c3e2f7",
+      "Lavanda Sereno": "#d5c7f2",
+      "Lavanda": "#d5c7f2",
+      "Lila Pastel": "#decff7",
+      "Durazno Pastel": "#f9cfb5",
+      "Crema Vainilla": "#f7eccb",
+      "Vainilla": "#f7eccb",
+      "Camel Suave": "#dfc3a6",
+      "Amarillo Pastel": "#fbf0b9",
+      "Surtido Pastel": "#f7cad9"
+    };
+
+    function getColorSwatchStyle(colorName) {
+      const val = COLOR_HEX_MAP[colorName] || "#e598b2";
+      return `background-color:${val};`;
+    }
+
+    // Devuelve la imagen original de la prenda sin alterar su color
+    function getProductVisualForColor(product, colorName) {
+      const colorImages = product.colorImages && typeof product.colorImages === "object" ? product.colorImages : {};
+      const baseImage = product.image || getFallbackImageByCategory(product.category, product.name);
+      if (colorName && colorImages[colorName]) {
+        return { src: colorImages[colorName] };
+      }
+      return { src: baseImage };
+    }
+
+    // Validación real de Cédula (10 dígitos) y RUC (13 dígitos) de Ecuador
+    function validarCedulaORucEcuador(documento) {
+      const clean = String(documento || "").trim();
+
+      if (!/^\d+$/.test(clean)) {
+        return { valid: false, message: "El documento debe contener únicamente dígitos numéricos." };
+      }
+
+      if (clean.length !== 10 && clean.length !== 13) {
+        return { valid: false, message: "Debe ingresar 10 dígitos (Cédula) o 13 dígitos (RUC)." };
+      }
+
+      if (/^(\d)\1{9,12}$/.test(clean) || clean.startsWith("123456789")) {
+        return { valid: false, message: "Número de cédula/RUC ficticio o inválido." };
+      }
+
+      const provincia = parseInt(clean.substring(0, 2), 10);
+      if ((provincia < 1 || provincia > 24) && provincia !== 30) {
+        return { valid: false, message: "Código de provincia inválido (debe ser 01–24 o 30)." };
+      }
+
+      const tercerDigito = parseInt(clean.charAt(2), 10);
+
+      if (clean.length === 13) {
+        const establecimiento = clean.substring(10, 13);
+        if (establecimiento === "000") {
+          return { valid: false, message: "Los últimos 3 dígitos del RUC no pueden ser 000." };
+        }
+      }
+
+      if (tercerDigito >= 0 && tercerDigito <= 5) {
+        const coef = [2, 1, 2, 1, 2, 1, 2, 1, 2];
+        let suma = 0;
+        for (let i = 0; i < 9; i++) {
+          let val = parseInt(clean.charAt(i), 10) * coef[i];
+          if (val >= 10) val -= 9;
+          suma += val;
+        }
+        const digitoVerificador = (10 - (suma % 10)) % 10;
+        if (digitoVerificador !== parseInt(clean.charAt(9), 10)) {
+          return {
+            valid: false,
+            message: "Cédula/RUC inválido: el dígito verificador no corresponde a un documento real."
+          };
+        }
+        return {
+          valid: true,
+          type: clean.length === 10 ? "Cédula válida" : "RUC Persona Natural válido"
+        };
+      }
+
+      if (clean.length === 13 && tercerDigito === 9) {
+        const coef = [4, 3, 2, 7, 6, 5, 4, 3, 2];
+        let suma = 0;
+        for (let i = 0; i < 9; i++) {
+          suma += parseInt(clean.charAt(i), 10) * coef[i];
+        }
+        const residuo = suma % 11;
+        const digitoVerificador = residuo === 0 ? 0 : 11 - residuo;
+        if (digitoVerificador !== parseInt(clean.charAt(9), 10)) {
+          return {
+            valid: false,
+            message: "RUC de sociedad inválido: el dígito verificador no coincide."
+          };
+        }
+        return { valid: true, type: "RUC Sociedad Privada válido" };
+      }
+
+      if (clean.length === 13 && tercerDigito === 6) {
+        const coef = [3, 2, 7, 6, 5, 4, 3, 2];
+        let suma = 0;
+        for (let i = 0; i < 8; i++) {
+          suma += parseInt(clean.charAt(i), 10) * coef[i];
+        }
+        const residuo = suma % 11;
+        const digitoVerificador = residuo === 0 ? 0 : 11 - residuo;
+        if (digitoVerificador !== parseInt(clean.charAt(8), 10)) {
+          return {
+            valid: false,
+            message: "RUC de entidad pública inválido: el dígito verificador no coincide."
+          };
+        }
+        return { valid: true, type: "RUC Entidad Pública válido" };
+      }
+
+      return {
+        valid: false,
+        message: "El tercer dígito no corresponde a una cédula o RUC ecuatoriano válido."
+      };
+    }
+
+    function handleLiveCedulaInput(inputEl) {
+      inputEl.value = inputEl.value.replace(/\D/g, "");
+      const hint = document.getElementById("cedulaValidationHint");
+      const val = inputEl.value;
+
+      if (!val) {
+        inputEl.classList.remove("input-valid", "input-invalid");
+        hint.textContent = "";
+        hint.className = "field-hint";
+        return;
+      }
+
+      if (val.length < 10) {
+        inputEl.classList.remove("input-valid", "input-invalid");
+        hint.textContent = `Faltan ${10 - val.length} dígito(s) para completar la cédula...`;
+        hint.className = "field-hint";
+        return;
+      }
+
+      const check = validarCedulaORucEcuador(val);
+      if (check.valid) {
+        inputEl.classList.add("input-valid");
+        inputEl.classList.remove("input-invalid");
+        hint.textContent = `✓ ${check.type}`;
+        hint.className = "field-hint ok";
+      } else {
+        inputEl.classList.add("input-invalid");
+        inputEl.classList.remove("input-valid");
+        hint.textContent = `✕ ${check.message}`;
+        hint.className = "field-hint err";
+      }
+    }
+
+    // Respaldo SVG en tonos pastel
+    function createPastelFallback(label, bgHex, accentHex) {
+      const safeLabel = String(label || "Dayleth").slice(0, 18).replace(/[<>&"]/g, "");
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300" viewBox="0 0 400 300">
+        <rect width="400" height="300" fill="${bgHex}"/>
+        <circle cx="200" cy="122" r="56" fill="#ffffff" opacity="0.75"/>
+        <path d="M168 106 L184 92 L216 92 L232 106 L220 122 L212 114 L212 152 L188 152 L188 114 L180 122 Z" fill="${accentHex}"/>
+        <rect x="65" y="196" width="270" height="46" rx="12" fill="#ffffff" opacity="0.85"/>
+        <text x="200" y="225" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="700" fill="#3c2f36">${safeLabel}</text>
+      </svg>`;
+      return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
+    }
+
+    function getFallbackImageByCategory(category, name) {
+      const cat = (category || "").toLowerCase();
+      if (cat.includes("camisa")) return createPastelFallback(name || "Camisa Pastel", "#e3f5ee", "#4fa382");
+      if (cat.includes("blusa")) return createPastelFallback(name || "Blusa Pastel", "#f9e4ec", "#d97b9c");
+      if (cat.includes("vestido")) return createPastelFallback(name || "Vestido Pastel", "#efe9fa", "#9a7fd6");
+      if (cat.includes("abrigo") || cat.includes("cárdigan") || cat.includes("cardigan")) {
+        return createPastelFallback(name || "Abrigo Pastel", "#feefe4", "#d99b6c");
+      }
+      return createPastelFallback(name || "Accesorio Pastel", "#e3f5ee", "#4fa382");
+    }
+
+    function handleImageError(imgEl, category, name) {
+      if (!imgEl || imgEl.dataset.fallbackApplied === "true") return;
+      imgEl.dataset.fallbackApplied = "true";
+      imgEl.src = getFallbackImageByCategory(category, name);
+    }
+
+    function buildVariantsFromLists(sizes, colors, totalStock) {
+      const variants = {};
+      const combos = [];
+      sizes.forEach((s) => {
+        colors.forEach((c) => {
+          combos.push(`${s}|${c}`);
+          variants[`${s}|${c}`] = 0;
+        });
+      });
+      if (combos.length === 0) return variants;
+      for (let i = 0; i < totalStock; i++) {
+        const key = combos[i % combos.length];
+        variants[key] += 1;
+      }
+      return variants;
+    }
+
+    function getTotalProductStock(product) {
+      if (product.variants && typeof product.variants === "object") {
+        return Object.values(product.variants).reduce((acc, qty) => acc + Math.max(0, Number(qty) || 0), 0);
+      }
+      return Math.max(0, Number(product.quota) || 0);
+    }
+
+    function getAvailableSizesForProduct(product) {
+      const sizes = Array.isArray(product.sizes) && product.sizes.length ? product.sizes : ["Única"];
+      return sizes.filter((s) => {
+        if (!product.variants) return getTotalProductStock(product) > 0;
+        return Object.entries(product.variants).some(([key, qty]) => key.startsWith(`${s}|`) && qty > 0);
+      });
+    }
+
+    function getAvailableColorsForProduct(product) {
+      const colors = Array.isArray(product.colors) && product.colors.length ? product.colors : ["Pastel"];
+      return colors.filter((c) => {
+        if (!product.variants) return getTotalProductStock(product) > 0;
+        return Object.entries(product.variants).some(([key, qty]) => key.endsWith(`|${c}`) && qty > 0);
+      });
+    }
+
+    function getVariantStock(product, size, color) {
+      if (!product.variants) return getTotalProductStock(product);
+      return Math.max(0, Number(product.variants[`${size}|${color}`]) || 0);
+    }
+
+    const defaultBoutiqueProducts = [
+      {
+        id: "PRD-01",
+        kind: "Producto",
+        name: "Blusa Gasa Rosa Empolvado",
+        category: "Blusas",
+        price: 26.00,
+        sizes: ["XS", "S", "M", "L"],
+        colors: ["Rosa Empolvado", "Blanco Marfil", "Lavanda", "Menta Suave", "Durazno Pastel"],
+        variants: {
+          "XS|Rosa Empolvado": 2,
+          "XS|Blanco Marfil": 1,
+          "XS|Lavanda": 1,
+          "XS|Menta Suave": 1,
+          "XS|Durazno Pastel": 0,
+          "S|Rosa Empolvado": 3,
+          "S|Blanco Marfil": 2,
+          "S|Lavanda": 1,
+          "S|Menta Suave": 1,
+          "S|Durazno Pastel": 1,
+          "M|Rosa Empolvado": 2,
+          "M|Blanco Marfil": 2,
+          "M|Lavanda": 1,
+          "M|Menta Suave": 1,
+          "M|Durazno Pastel": 1,
+          "L|Rosa Empolvado": 1,
+          "L|Blanco Marfil": 1,
+          "L|Lavanda": 1,
+          "L|Menta Suave": 0,
+          "L|Durazno Pastel": 1
+        },
+        quota: 25,
+        image: "https://cdn.shopify.com/s/files/1/0604/1151/1030/files/134135592-2-Ladies_20_20Casual_20_20Blouse.jpg?v=1764764441",
+        description: "Blusa ligera con mangas abullonadas y botones nacarados."
+      },
+      {
+        id: "PRD-02",
+        kind: "Producto",
+        name: "Camisa Lino Botones Menta Suave",
+        category: "Camisas",
+        price: 29.50,
+        sizes: ["S", "M", "L"],
+        colors: ["Menta Suave", "Celeste Pastel", "Rosa Pastel", "Crema Vainilla", "Lila Pastel"],
+        variants: {
+          "S|Menta Suave": 2,
+          "S|Celeste Pastel": 2,
+          "S|Rosa Pastel": 1,
+          "S|Crema Vainilla": 1,
+          "S|Lila Pastel": 1,
+          "M|Menta Suave": 3,
+          "M|Celeste Pastel": 2,
+          "M|Rosa Pastel": 2,
+          "M|Crema Vainilla": 1,
+          "M|Lila Pastel": 1,
+          "L|Menta Suave": 1,
+          "L|Celeste Pastel": 1,
+          "L|Rosa Pastel": 1,
+          "L|Crema Vainilla": 1,
+          "L|Lila Pastel": 0
+        },
+        quota: 20,
+        image: "https://images.unsplash.com/photo-1596755094514-f87e34085b2c?auto=format&fit=crop&w=800&q=80",
+        description: "Camisa fresca de lino transpirable con cuello camisero y botones al frente."
+      },
+      {
+        id: "PRD-03",
+        kind: "Producto",
+        name: "Vestido Midi Lavanda Sereno",
+        category: "Vestidos",
+        price: 44.00,
+        sizes: ["S", "M", "L"],
+        colors: ["Lavanda Sereno", "Rosa Pastel", "Celeste Pastel", "Menta Suave"],
+        variants: {
+          "S|Lavanda Sereno": 2,
+          "S|Rosa Pastel": 2,
+          "S|Celeste Pastel": 1,
+          "S|Menta Suave": 1,
+          "M|Lavanda Sereno": 2,
+          "M|Rosa Pastel": 1,
+          "M|Celeste Pastel": 2,
+          "M|Menta Suave": 1,
+          "L|Lavanda Sereno": 1,
+          "L|Rosa Pastel": 1,
+          "L|Celeste Pastel": 0,
+          "L|Menta Suave": 1
+        },
+        quota: 15,
+        image: "https://anneklein.com/cdn/shop/files/overlay-plus-size-twist-detail-front-a-line-silhouette-midi-length-dress-pastel-lilac-1782416400836.jpg?v=1782438425",
+        description: "Caída fluida con cintura marcada y forro suave."
+      },
+      {
+        id: "PRD-04",
+        kind: "Producto",
+        name: "Vestido Plisado Durazno",
+        category: "Vestidos",
+        price: 48.00,
+        sizes: ["XS", "S", "M"],
+        colors: ["Durazno Pastel", "Crema Vainilla", "Rosa Pastel", "Lila Pastel"],
+        variants: {
+          "XS|Durazno Pastel": 1,
+          "XS|Crema Vainilla": 1,
+          "XS|Rosa Pastel": 1,
+          "XS|Lila Pastel": 0,
+          "S|Durazno Pastel": 2,
+          "S|Crema Vainilla": 1,
+          "S|Rosa Pastel": 2,
+          "S|Lila Pastel": 1,
+          "M|Durazno Pastel": 1,
+          "M|Crema Vainilla": 1,
+          "M|Rosa Pastel": 1,
+          "M|Lila Pastel": 1
+        },
+        quota: 13,
+        image: "https://cultmia.com/cdn/shop/files/27_5f2bedb1-6561-49b0-86e4-59545ce80aa3.jpg?v=1775757633&width=3840",
+        description: "Diseño romántico ideal para eventos de día."
+      },
+      {
+        id: "PRD-05",
+        kind: "Producto",
+        name: "Cárdigan Tejido Vainilla",
+        category: "Abrigos",
+        price: 34.00,
+        sizes: ["S", "M", "L"],
+        colors: ["Crema Vainilla", "Camel Suave", "Rosa Pastel", "Menta Suave", "Lavanda"],
+        variants: {
+          "S|Crema Vainilla": 2,
+          "S|Camel Suave": 1,
+          "S|Rosa Pastel": 2,
+          "S|Menta Suave": 1,
+          "S|Lavanda": 1,
+          "M|Crema Vainilla": 3,
+          "M|Camel Suave": 2,
+          "M|Rosa Pastel": 2,
+          "M|Menta Suave": 1,
+          "M|Lavanda": 1,
+          "L|Crema Vainilla": 2,
+          "L|Camel Suave": 1,
+          "L|Rosa Pastel": 1,
+          "L|Menta Suave": 0,
+          "L|Lavanda": 1
+        },
+        quota: 21,
+        image: "https://content.woolovers.com/img/747x856/461092_t455l_vanillacream_w_59.jpg",
+        description: "Tejido suave de punto fino en tono crema pastel."
+      },
+      {
+        id: "PRD-06",
+        kind: "Producto",
+        name: "Bolso Mini Quilted Lila",
+        category: "Adicional",
+        price: 31.00,
+        sizes: ["Única"],
+        colors: ["Lila Pastel", "Rosa Pastel", "Blanco Marfil", "Menta Suave", "Celeste Pastel"],
+        variants: {
+          "Única|Lila Pastel": 4,
+          "Única|Rosa Pastel": 3,
+          "Única|Blanco Marfil": 2,
+          "Única|Menta Suave": 2,
+          "Única|Celeste Pastel": 2
+        },
+        quota: 13,
+        image: "https://i5.walmartimages.ca/asr/d5094f48-8fe2-4f7e-b35a-94edca66b167.1ff906cad756df7fed321d71f09cb23b.jpeg?odnHeight=612&odnWidth=612&odnBg=FFFFFF",
+        description: "Bolso acolchado con cadena dorada y broche imantado."
+      },
+      {
+        id: "PRD-07",
+        kind: "Producto",
+        name: "Set Scrunchies & Pañuelo Seda Pastel",
+        category: "Accesorios",
+        price: 14.50,
+        sizes: ["Única"],
+        colors: ["Surtido Pastel", "Rosa Pastel", "Celeste Pastel", "Lavanda", "Durazno Pastel"],
+        variants: {
+          "Única|Surtido Pastel": 6,
+          "Única|Rosa Pastel": 5,
+          "Única|Celeste Pastel": 3,
+          "Única|Lavanda": 3,
+          "Única|Durazno Pastel": 2
+        },
+        quota: 19,
+        image: "https://i.etsystatic.com/26135597/r/il/babe91/2992061787/il_570xN.2992061787_r8xy.jpg",
+        description: "Trío de accesorios satinados en rosa, lila y celeste."
+      }
+    ];
+
+    let boutiqueProducts = [];
+    let cartItems = [];
+    const individualProductSelection = new Map();
+
+    function normalizeProduct(item) {
+      const sizes = Array.isArray(item.sizes) && item.sizes.length > 0 ? item.sizes : ["S", "M", "L"];
+      const colors = Array.isArray(item.colors) && item.colors.length > 0 ? item.colors : ["Rosa Pastel"];
+      const variants =
+        item.variants && typeof item.variants === "object"
+          ? item.variants
+          : buildVariantsFromLists(sizes, colors, Math.max(0, Number(item.quota) || 0));
+      const totalQuota = Object.values(variants).reduce((a, b) => a + (Number(b) || 0), 0);
+
+      return {
+        ...item,
+        isCustom: Boolean(item.isCustom),
+        sizes,
+        colors,
+        colorImages: item.colorImages && typeof item.colorImages === "object" ? item.colorImages : {},
+        variants,
+        quota: totalQuota,
+        image: item.image || getFallbackImageByCategory(item.category, item.name)
+      };
+    }
+
+    function getIndividualSelection(product) {
+      let current = individualProductSelection.get(product.id);
+      if (!current) {
+        const firstAvailKey = product.variants
+          ? Object.keys(product.variants).find((k) => product.variants[k] > 0)
+          : null;
+        if (firstAvailKey) {
+          const [s, c] = firstAvailKey.split("|");
+          current = { size: s, color: c };
+        } else {
+          current = {
+            size: product.sizes[0],
+            color: product.colors[0]
+          };
+        }
+        individualProductSelection.set(product.id, { ...current });
+      }
+
+      if (!product.sizes.includes(current.size)) {
+        current.size = product.sizes[0];
+      }
+      if (!product.colors.includes(current.color)) {
+        current.color = product.colors[0];
+      }
+      return current;
+    }
+
+    function syncCustomProductsStorage() {
+      const customList = boutiqueProducts
+        .filter((p) => p.isCustom)
+        .map((p) => JSON.parse(JSON.stringify(p)));
+      localStorage.setItem(CUSTOM_PRODUCTS_KEY, JSON.stringify(customList));
+    }
+
+    function loadSavedProducts() {
+      const raw = localStorage.getItem(PRODUCTS_STORAGE_KEY);
+      let customSaved = [];
+      try {
+        const rawCustom = JSON.parse(localStorage.getItem(CUSTOM_PRODUCTS_KEY) || "[]");
+        if (Array.isArray(rawCustom)) {
+          customSaved = rawCustom.map((p) => normalizeProduct({ ...p, isCustom: true }));
+        }
+      } catch (e) {
+        customSaved = [];
+      }
+
+      let baseList = [];
+      if (raw) {
+        try {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            baseList = parsed.map(normalizeProduct);
+          }
+        } catch (e) {
+          baseList = [];
+        }
+      }
+
+      if (baseList.length === 0) {
+        baseList = JSON.parse(JSON.stringify(defaultBoutiqueProducts)).map(normalizeProduct);
+      }
+
+      const mergedMap = new Map();
+      baseList.forEach((p) => mergedMap.set(p.id.toUpperCase(), p));
+      customSaved.forEach((cp) => {
+        if (!mergedMap.has(cp.id.toUpperCase())) {
+          mergedMap.set(cp.id.toUpperCase(), cp);
+        } else {
+          mergedMap.get(cp.id.toUpperCase()).isCustom = true;
+        }
+      });
+
+      boutiqueProducts = Array.from(mergedMap.values());
+      saveProductsState();
+    }
+
+    function saveProductsState() {
+      boutiqueProducts.forEach((p) => {
+        p.quota = getTotalProductStock(p);
+      });
+      localStorage.setItem(PRODUCTS_STORAGE_KEY, JSON.stringify(boutiqueProducts));
+      syncCustomProductsStorage();
+    }
+
+    function loadSavedCart() {
+      const raw = localStorage.getItem(CART_STORAGE_KEY);
+      if (!raw) return;
+      try {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) {
+          cartItems = parsed.map((c) => {
+            const prodRef = boutiqueProducts.find((p) => p.id === c.id);
+            const size = c.size || (prodRef ? prodRef.sizes[0] : "Única");
+            const color = c.color || (prodRef ? prodRef.colors[0] : "Pastel");
+            const visual = prodRef
+              ? getProductVisualForColor(prodRef, color)
+              : { src: c.image || getFallbackImageByCategory(c.category, c.name) };
+            return {
+              ...c,
+              size,
+              color,
+              cartKey: c.cartKey || `${c.id}__${size}__${color}`,
+              image: visual.src
+            };
+          });
+        }
+      } catch (e) {
+        cartItems = [];
+      }
+    }
+
+    function saveCartState() {
+      localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cartItems));
+    }
+
+    loadSavedProducts();
+    loadSavedCart();
+
+    let prdFilter = "Todas";
+    let emailsSent = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+    let orderNumber = emailsSent.length + 1;
+    let selectedMailId = emailsSent.length > 0 ? emailsSent[0].id : null;
+    let isAdminLoggedIn = sessionStorage.getItem(ADMIN_SESSION_KEY) === "true";
+
+    function saveEmailsState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(emailsSent));
+    }
+
+    function restoreItemStock(productRef, size, color, quantity) {
+      if (!productRef) return;
+      const key = `${size}|${color}`;
+      if (productRef.variants && key in productRef.variants) {
+        productRef.variants[key] += quantity;
+      } else if (productRef.variants) {
+        const firstKey = Object.keys(productRef.variants)[0];
+        if (firstKey) productRef.variants[firstKey] += quantity;
+      }
+      productRef.quota = getTotalProductStock(productRef);
+    }
+
+    function checkExpiredOrders() {
+      const now = Date.now();
+      let changed = false;
+      let stockRestored = false;
+
+      emailsSent.forEach((m) => {
+        if (m.status === "PENDIENTE DE CONFIRMACIÓN" && m.expiresAt && now > m.expiresAt) {
+          m.status = "RECHAZADO";
+          m.paymentResult = "RECHAZADO (Plazo de 24 horas vencido)";
+          m.rejectionReason = "Plazo de 24 horas vencido sin confirmación del cliente.";
+          changed = true;
+
+          if (m.stockDeducted && Array.isArray(m.items)) {
+            m.items.forEach((item) => {
+              const ref = boutiqueProducts.find((x) => x.id === item.id);
+              if (ref) {
+                restoreItemStock(ref, item.size || ref.sizes[0], item.color || ref.colors[0], item.quantity);
+                stockRestored = true;
+              }
+            });
+            m.stockDeducted = false;
+          }
+        }
+      });
+
+      if (stockRestored) saveProductsState();
+      if (changed) saveEmailsState();
+    }
+
+    function formatRemainingTime(expiresAt) {
+      const diff = expiresAt - Date.now();
+      if (diff <= 0) return "0h 0m (Vencido)";
+      const hrs = Math.floor(diff / (1000 * 60 * 60));
+      const mins = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+      return `${hrs}h ${mins}m restantes`;
+    }
+
+    function showAlert(msg, type = "error") {
+      const banner = document.getElementById("alertBanner");
+      const text = document.getElementById("alertText");
+      banner.className = `alert-banner show ${type}`;
+      text.textContent = msg;
+    }
+
+    function hideAlert() {
+      document.getElementById("alertBanner").className = "alert-banner";
+    }
+
+    function navigateTo(viewName) {
+      document.querySelectorAll(".view-section").forEach((sec) => sec.classList.remove("active"));
+      document.getElementById(`view-${viewName}`).classList.add("active");
+
+      document.querySelectorAll(".nav-btn").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.view === viewName);
+      });
+
+      if (viewName === "checkout") {
+        renderCheckoutRecap();
+      }
+      if (viewName === "correo") {
+        renderMailPage();
+      }
+      if (viewName === "admin") {
+        renderAdminView();
+      }
+    }
+
+    function toggleCart(open) {
+      document.getElementById("cartDrawer").classList.toggle("open", open);
+    }
+
+    function countByCategory(category) {
+      return cartItems
+        .filter((item) => item.category === category)
+        .reduce((acc, item) => acc + item.quantity, 0);
+    }
+
+    function selectSingleProductSize(targetProductId, size) {
+      const product = boutiqueProducts.find((p) => p.id === targetProductId);
+      if (!product) return;
+
+      const current = { ...getIndividualSelection(product) };
+      current.size = size;
+
+      if (getVariantStock(product, current.size, current.color) <= 0) {
+        const availableColorForSize = product.colors.find((c) => getVariantStock(product, current.size, c) > 0);
+        if (availableColorForSize) {
+          current.color = availableColorForSize;
+        }
+      }
+
+      individualProductSelection.set(targetProductId, current);
+      renderCatalogCards();
+    }
+
+    function selectSingleProductColor(targetProductId, color) {
+      const product = boutiqueProducts.find((p) => p.id === targetProductId);
+      if (!product) return;
+
+      const current = { ...getIndividualSelection(product) };
+      current.color = color;
+      individualProductSelection.set(targetProductId, current);
+      renderCatalogCards();
+    }
+
+    function addSingleProductToCart(targetProductId) {
+      const item = boutiqueProducts.find((x) => x.id === targetProductId);
+      if (!item) return;
+
+      const sel = getIndividualSelection(item);
+      const chosenSize = sel.size;
+      const chosenColor = sel.color;
+      const variantKey = `${chosenSize}|${chosenColor}`;
+      const availableForVariant = getVariantStock(item, chosenSize, chosenColor);
+
+      if (item.quota <= 0) {
+        showAlert(`Lo sentimos, "${item.name}" está agotado en todas sus tallas y colores.`, "error");
+        return;
+      }
+
+      if (availableForVariant <= 0) {
+        showAlert(
+          `La combinación Talla ${chosenSize} · Color ${chosenColor} de "${item.name}" está agotada. Selecciona otra opción disponible.`,
+          "error"
+        );
+        return;
+      }
+
+      const currentInCategory = countByCategory(item.category);
+      if (currentInCategory >= MAX_PER_CATEGORY) {
+        showAlert(
+          `Política de compra: Solo puedes escoger hasta ${MAX_PER_CATEGORY} prendas en la categoría "${item.category}".`,
+          "error"
+        );
+        return;
+      }
+
+      if (item.variants && variantKey in item.variants) {
+        item.variants[variantKey] = Math.max(0, item.variants[variantKey] - 1);
+      }
+      item.quota = getTotalProductStock(item);
+      saveProductsState();
+
+      const visual = getProductVisualForColor(item, chosenColor);
+      const cartKey = `${item.id}__${chosenSize}__${chosenColor}`;
+      const existing = cartItems.find((x) => x.cartKey === cartKey);
+      if (existing) {
+        existing.quantity += 1;
+      } else {
+        cartItems.push({
+          cartKey,
+          id: item.id,
+          kind: item.kind,
+          name: item.name,
+          category: item.category,
+          size: chosenSize,
+          color: chosenColor,
+          price: item.price,
+          image: visual.src,
+          quantity: 1
+        });
+      }
+      saveCartState();
+
+      const remainingVariant = getVariantStock(item, chosenSize, chosenColor);
+      showAlert(
+        `Prenda escogida individualmente: ${item.name} [Talla: ${chosenSize} · Color: ${chosenColor}] (${currentInCategory + 1}/${MAX_PER_CATEGORY} en ${item.category}). Disponibles en esta opción: ${remainingVariant}.`,
+        "success"
+      );
+      renderAll();
+    }
+
+    function changeQty(cartKey, delta) {
+      const idx = cartItems.findIndex((x) => x.cartKey === cartKey);
+      if (idx === -1) return;
+
+      const entry = cartItems[idx];
+      const catalogRef = boutiqueProducts.find((x) => x.id === entry.id);
+      const variantKey = `${entry.size}|${entry.color}`;
+
+      if (delta > 0) {
+        const catTotal = countByCategory(entry.category);
+        if (catTotal >= MAX_PER_CATEGORY) {
+          showAlert(
+            `Política de compra: Máximo ${MAX_PER_CATEGORY} prendas por categoría ("${entry.category}").`,
+            "error"
+          );
+          return;
+        }
+        const avail = catalogRef ? getVariantStock(catalogRef, entry.size, entry.color) : 0;
+        if (!catalogRef || avail <= 0) {
+          showAlert(
+            `Ya no quedan más unidades de "${entry.name}" en Talla ${entry.size} · Color ${entry.color}.`,
+            "error"
+          );
+          return;
+        }
+
+        if (catalogRef.variants && variantKey in catalogRef.variants) {
+          catalogRef.variants[variantKey] = Math.max(0, catalogRef.variants[variantKey] - 1);
+        }
+        catalogRef.quota = getTotalProductStock(catalogRef);
+        entry.quantity += 1;
+        saveProductsState();
+        saveCartState();
+      } else {
+        if (catalogRef) {
+          restoreItemStock(catalogRef, entry.size, entry.color, 1);
+          saveProductsState();
+        }
+        entry.quantity -= 1;
+        if (entry.quantity <= 0) {
+          cartItems.splice(idx, 1);
+        }
+        saveCartState();
+      }
+
+      renderAll();
+    }
+
+    function removeFromCart(cartKey) {
+      const idx = cartItems.findIndex((x) => x.cartKey === cartKey);
+      if (idx === -1) return;
+      const removed = cartItems[idx];
+
+      const catalogRef = boutiqueProducts.find((x) => x.id === removed.id);
+      if (catalogRef) {
+        restoreItemStock(catalogRef, removed.size, removed.color, removed.quantity);
+        saveProductsState();
+      }
+
+      cartItems.splice(idx, 1);
+      saveCartState();
+      showAlert(
+        `Eliminado del carrito: ${removed.name} (Talla ${removed.size} · ${removed.color}). Se repusieron ${removed.quantity} unidad(es) al inventario.`,
+        "info"
+      );
+      renderAll();
+    }
+
+    function computeTotals() {
+      const subtotal = cartItems.reduce((sum, i) => sum + i.price * i.quantity, 0);
+      const tax = subtotal * 0.15;
+      const total = subtotal + tax;
+      return { subtotal, tax, total };
+    }
+
+    function goToCheckout() {
+      if (cartItems.length === 0) {
+        showAlert("Escoge al menos una prenda antes de continuar al checkout.", "error");
+        return;
+      }
+      toggleCart(false);
+      showAlert(
+        "Revisa el detalle de tu pedido, ingresa tu cédula o RUC real y registra el pago para generar tu factura.",
+        "info"
+      );
+      navigateTo("checkout");
+    }
+
+    function switchPaymentFields() {
+      const type = document.getElementById("payType").value;
+      document.getElementById("cardPaymentFields").style.display = type === "Tarjeta" ? "block" : "none";
+      document.getElementById("bankPaymentFields").style.display = type === "Cuenta" ? "block" : "none";
+    }
+
+    function isValidEmail(email) {
+      return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+    }
+
+    function confirmOrderByClient(mailId) {
+      checkExpiredOrders();
+      const mail = emailsSent.find((m) => m.id === mailId);
+      if (!mail) return;
+
+      if (mail.status === "RECHAZADO") {
+        showAlert("Este pedido ya fue rechazado porque venció el plazo de 24 horas o fue cancelado.", "error");
+        renderAll();
+        return;
+      }
+
+      if (mail.status === "CONFIRMADO") {
+        showAlert(`La factura ${mail.orderCode} ya estaba confirmada.`, "info");
+        return;
+      }
+
+      if (!mail.stockDeducted) {
+        mail.items.forEach((item) => {
+          const ref = boutiqueProducts.find((x) => x.id === item.id);
+          if (ref) {
+            const vKey = `${item.size || ref.sizes[0]}|${item.color || ref.colors[0]}`;
+            if (ref.variants && vKey in ref.variants) {
+              ref.variants[vKey] = Math.max(0, ref.variants[vKey] - item.quantity);
+            }
+            ref.quota = getTotalProductStock(ref);
+          }
+        });
+        mail.stockDeducted = true;
+        saveProductsState();
+      }
+
+      mail.status = "CONFIRMADO";
+      mail.paymentResult = "APROBADO Y CONFIRMADO POR CLIENTE";
+      mail.confirmedAt = new Date().toLocaleString("es-EC");
+      saveEmailsState();
+
+      selectedMailId = mail.id;
+      showAlert(`¡Gracias! Has confirmado tu factura ${mail.orderCode}.`, "success");
+      renderAll();
+      navigateTo("correo");
+    }
+
+    async function processOrderDecision(decision) {
+      if (cartItems.length === 0) {
+        showAlert("No tienes prendas en el carrito para procesar el pedido.", "error");
+        return;
+      }
+
+      const cliName = document.getElementById("cliName").value.trim();
+      const cliCedulaInput = document.getElementById("cliCedula");
+      const cliCedula = cliCedulaInput.value.trim();
+      const cliEmail = document.getElementById("cliEmail").value.trim();
+      const cliPhone = document.getElementById("cliPhone").value.trim();
+      const payType = document.getElementById("payType").value;
+
+      if (!cliName || !cliCedula || !cliPhone) {
+        showAlert("Por favor ingresa tu nombre completo, cédula/RUC y teléfono de contacto.", "error");
+        return;
+      }
+
+      const cedulaCheck = validarCedulaORucEcuador(cliCedula);
+      if (!cedulaCheck.valid) {
+        handleLiveCedulaInput(cliCedulaInput);
+        showAlert(`Error en Cédula/RUC: ${cedulaCheck.message}`, "error");
+        cliCedulaInput.focus();
+        return;
+      }
+
+      if (!isValidEmail(cliEmail)) {
+        showAlert("Ingresa un correo electrónico válido para enviarte tu factura o notificación.", "error");
+        document.getElementById("cliEmail").focus();
+        return;
+      }
+
+      let paymentDetailText = "";
+      if (payType === "Tarjeta") {
+        const cardNum = document.getElementById("cardNumber").value.trim();
+        const cardHolder = document.getElementById("cardHolder").value.trim();
+        const cardExpiry = document.getElementById("cardExpiry").value.trim();
+        if (!cardNum || !cardHolder || !cardExpiry) {
+          showAlert("Completa los datos de tu tarjeta (número, titular y vencimiento/CVV).", "error");
+          return;
+        }
+        paymentDetailText = `Tarjeta (${cardHolder} · ${cardNum})`;
+      } else {
+        const bankName = document.getElementById("bankName").value.trim();
+        const bankAccount = document.getElementById("bankAccount").value.trim();
+        const transferRef = document.getElementById("transferRef").value.trim();
+        if (!bankName || !bankAccount || !transferRef) {
+          showAlert("Completa los datos de tu cuenta bancaria (banco, número de cuenta y referencia).", "error");
+          return;
+        }
+        paymentDetailText = `Transferencia (${bankName} · Cta: ${bankAccount} · Ref: ${transferRef})`;
+      }
+
+      const { subtotal, tax, total } = computeTotals();
+      const code = `FAC-001-${String(orderNumber).padStart(6, "0")}`;
+      const barcodeValue = `DB${COMPANY_RUC}${String(orderNumber).padStart(6, "0")}`;
+      const now = Date.now();
+      const dateStr = new Date(now).toLocaleString("es-EC");
+      const expiresAt = now + TWENTY_FOUR_HOURS_MS;
+      const snapshot = cartItems.map((i) => ({ ...i }));
+      const mailId = `MAIL-${now}`;
+      const itemsText = snapshot
+        .map(
+          (i) =>
+            `${i.name} [Talla: ${i.size} · Color: ${i.color}] x${i.quantity} - $${(i.price * i.quantity).toFixed(2)}`
+        )
+        .join(" | ");
+
+      const initialStatus = decision === "CONFIRMADO" ? "PENDIENTE DE CONFIRMACIÓN" : "RECHAZADO";
+      const paymentResultLabel =
+        decision === "CONFIRMADO"
+          ? "PAGO APROBADO (Pendiente confirmación en 24h)"
+          : "PAGO RECHAZADO";
+
+      const basePageUrl = window.location.href.split("#")[0].split("?")[0];
+      const confirmLink = `${basePageUrl}?confirmar=${encodeURIComponent(mailId)}#correo`;
+
+      try {
+        await emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, {
+          to_email: cliEmail,
+          to_name: cliName,
+          phone: cliPhone,
+          order_code: code,
+          order_status: initialStatus,
+          paid_detail: paymentDetailText,
+          items_summary: itemsText,
+          total_amount: `$${total.toFixed(2)}`,
+          confirm_url: confirmLink
+        });
+      } catch (err) {
+        console.warn("Aviso EmailJS (se continuará generando la factura localmente):", err);
+      }
+
+      if (decision === "CONFIRMADO") {
+        emailsSent.unshift({
+          id: mailId,
+          status: "PENDIENTE DE CONFIRMACIÓN",
+          paymentResult: paymentResultLabel,
+          stockDeducted: true,
+          to: cliEmail,
+          customer: cliName,
+          cedula: cliCedula,
+          phone: cliPhone,
+          paymentDetail: paymentDetailText,
+          orderCode: code,
+          barcodeValue: barcodeValue,
+          itemsSummary: itemsText,
+          date: dateStr,
+          createdAt: now,
+          expiresAt: expiresAt,
+          subtotal,
+          tax,
+          total,
+          items: snapshot
+        });
+
+        selectedMailId = mailId;
+        orderNumber += 1;
+        cartItems = [];
+        saveCartState();
+        saveEmailsState();
+
+        showAlert(
+          `Factura ${code} generada con documento validado (${cliCedula}). Confirma tu pedido en las próximas 24 horas.`,
+          "success"
+        );
+      } else {
+        snapshot.forEach((item) => {
+          const ref = boutiqueProducts.find((p) => p.id === item.id);
+          if (ref) {
+            restoreItemStock(ref, item.size, item.color, item.quantity);
+          }
+        });
+        saveProductsState();
+
+        emailsSent.unshift({
+          id: mailId,
+          status: "RECHAZADO",
+          paymentResult: paymentResultLabel,
+          rejectionReason: "Pago rechazado durante la validación.",
+          stockDeducted: false,
+          to: cliEmail,
+          customer: cliName,
+          cedula: cliCedula,
+          phone: cliPhone,
+          paymentDetail: paymentDetailText,
+          orderCode: code,
+          barcodeValue: barcodeValue,
+          itemsSummary: itemsText,
+          date: dateStr,
+          createdAt: now,
+          subtotal,
+          tax,
+          total,
+          items: snapshot
+        });
+
+        selectedMailId = mailId;
+        orderNumber += 1;
+        cartItems = [];
+        saveCartState();
+        saveEmailsState();
+
+        showAlert(
+          `Pedido rechazado (${code}). Las prendas seleccionadas se han devuelto automáticamente al inventario.`,
+          "error"
+        );
+      }
+
+      renderAll();
+      navigateTo("correo");
+    }
+
+    // FUNCIONES DEL PANEL DE ADMINISTRACIÓN
+
+    function handleAdminLogin(e) {
+      e.preventDefault();
+      const user = document.getElementById("adminUser").value.trim();
+      const pass = document.getElementById("adminPass").value.trim();
+
+      if (user === ADMIN_USER && pass === ADMIN_PASS) {
+        isAdminLoggedIn = true;
+        sessionStorage.setItem(ADMIN_SESSION_KEY, "true");
+        document.getElementById("adminUser").value = "";
+        document.getElementById("adminPass").value = "";
+        showAlert("Sesión iniciada como Administrador de Dayleth Boutique.", "success");
+        renderAdminView();
+      } else {
+        showAlert("Usuario o contraseña de administrador incorrectos.", "error");
+      }
+    }
+
+    function handleAdminLogout() {
+      isAdminLoggedIn = false;
+      sessionStorage.removeItem(ADMIN_SESSION_KEY);
+      showAlert("Sesión de administrador cerrada.", "info");
+      renderAdminView();
+    }
+
+    function handleAddNewProduct(e) {
+      e.preventDefault();
+      const code = document.getElementById("newProdCode").value.trim().toUpperCase();
+      const name = document.getElementById("newProdName").value.trim();
+      const category = document.getElementById("newProdCategory").value.trim();
+      const price = parseFloat(document.getElementById("newProdPrice").value);
+      const sizesRaw = document.getElementById("newProdSizes").value;
+      const colorsRaw = document.getElementById("newProdColors").value;
+      const stock = parseInt(document.getElementById("newProdStock").value, 10);
+      const customImg = document.getElementById("newProdImage").value.trim();
+      const description = document.getElementById("newProdDesc").value.trim();
+
+      const sizes = sizesRaw.split(",").map((s) => s.trim()).filter(Boolean);
+      const colors = colorsRaw.split(",").map((c) => c.trim()).filter(Boolean);
+
+      if (!code || !name || !category || isNaN(price) || price <= 0 || isNaN(stock) || stock < 1 || sizes.length === 0 || colors.length === 0) {
+        showAlert("Completa correctamente todos los campos, incluyendo tallas y colores del producto.", "error");
+        return;
+      }
+
+      if (boutiqueProducts.some((p) => p.id.toUpperCase() === code)) {
+        showAlert(`Ya existe un producto con el código "${code}". Usa otro identificador.`, "error");
+        return;
+      }
+
+      const variants = buildVariantsFromLists(sizes, colors, stock);
+
+      boutiqueProducts.push({
+        id: code,
+        kind: "Producto",
+        isCustom: true,
+        name: name,
+        category: category,
+        price: price,
+        sizes: sizes,
+        colors: colors,
+        colorImages: {},
+        variants: variants,
+        quota: stock,
+        image: customImg || getFallbackImageByCategory(category, name),
+        description: description
+      });
+
+      saveProductsState();
+      e.target.reset();
+      showAlert(
+        `Producto "${name}" (${code}) guardado permanentemente con tallas [${sizes.join(", ")}] y colores [${colors.join(", ")}].`,
+        "success"
+      );
+      renderAll();
+    }
+
+    function deleteProductFromCatalog(itemId) {
+      const idx = boutiqueProducts.findIndex((x) => x.id === itemId);
+      if (idx === -1) return;
+      const removed = boutiqueProducts[idx];
+      boutiqueProducts.splice(idx, 1);
+      individualProductSelection.delete(itemId);
+      saveProductsState();
+
+      cartItems = cartItems.filter((c) => c.id !== itemId);
+      saveCartState();
+
+      showAlert(`Producto "${removed.name}" eliminado del catálogo.`, "info");
+      renderAll();
+    }
+
+    function updateStockDirect(itemId, newQuotaVal) {
+      const parsed = parseInt(newQuotaVal, 10);
+      if (isNaN(parsed) || parsed < 0) {
+        showAlert("Ingresa una cantidad válida mayor o igual a 0.", "error");
+        renderAdminView();
+        return;
+      }
+      const item = boutiqueProducts.find((x) => x.id === itemId);
+      if (!item) return;
+
+      item.variants = buildVariantsFromLists(item.sizes, item.colors, parsed);
+      item.quota = parsed;
+      saveProductsState();
+      showAlert(`Inventario actualizado: "${item.name}" ahora tiene ${item.quota} unidades distribuidas en sus tallas y colores.`, "success");
+      renderAll();
+    }
+
+    function adjustStockStep(itemId, delta) {
+      const item = boutiqueProducts.find((x) => x.id === itemId);
+      if (!item) return;
+      const keys = Object.keys(item.variants || {});
+      if (keys.length > 0) {
+        if (delta > 0) {
+          item.variants[keys[0]] += 1;
+        } else {
+          const nonZeroKey = keys.find((k) => item.variants[k] > 0);
+          if (nonZeroKey) item.variants[nonZeroKey] -= 1;
+        }
+      }
+      item.quota = getTotalProductStock(item);
+      saveProductsState();
+      renderAll();
+    }
+
+    function resetDefaultInventory() {
+      const customProducts = boutiqueProducts
+        .filter((p) => p.isCustom)
+        .map((p) => normalizeProduct({ ...p, isCustom: true }));
+
+      const baseRestored = JSON.parse(JSON.stringify(defaultBoutiqueProducts)).map(normalizeProduct);
+      boutiqueProducts = [...baseRestored, ...customProducts];
+      cartItems = [];
+      individualProductSelection.clear();
+      saveProductsState();
+      saveCartState();
+      showAlert(
+        `Stock base restablecido (${customProducts.length} producto(s) agregado(s) conservados).`,
+        "info"
+      );
+      renderAll();
+    }
+
+    function escapeCsvCell(value) {
+      const str = String(value ?? "").replace(/"/g, '""');
+      return `"${str}"`;
+    }
+
+    function triggerCsvDownload(filename, rows) {
+      const csvContent = "\uFEFF" + rows.map((row) => row.map(escapeCsvCell).join(",")).join("\r\n");
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.setAttribute("download", filename);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    }
+
+    function downloadOrdersCSV(filterStatus) {
+      checkExpiredOrders();
+      const records =
+        filterStatus === "CONFIRMADO"
+          ? emailsSent.filter((m) => m.status === "CONFIRMADO")
+          : emailsSent;
+
+      if (records.length === 0) {
+        showAlert(
+          filterStatus === "CONFIRMADO"
+            ? "No hay ventas confirmadas para descargar todavía."
+            : "No hay pedidos registrados para descargar todavía.",
+          "error"
+        );
+        return;
+      }
+
+      const headers = [
+        "RUC Empresa",
+        "Factura / Pedido",
+        "Codigo de Barras",
+        "Fecha Registro",
+        "Fecha Confirmacion",
+        "Cliente",
+        "Cedula/RUC Cliente",
+        "Correo",
+        "Telefono",
+        "Metodo de Pago",
+        "Detalle de Prendas",
+        "Estado",
+        "Subtotal ($)",
+        "IVA 15% ($)",
+        "Total ($)"
+      ];
+
+      const rows = [headers];
+      records.forEach((m) => {
+        const detail =
+          m.itemsSummary ||
+          m.items.map((i) => `${i.name} [Talla: ${i.size || "U"} · Color: ${i.color || "-"}] x${i.quantity}`).join(" | ");
+        rows.push([
+          COMPANY_RUC,
+          m.orderCode,
+          m.barcodeValue || m.orderCode,
+          m.date,
+          m.confirmedAt || "—",
+          m.customer,
+          m.cedula || "—",
+          m.to,
+          m.phone,
+          m.paymentDetail,
+          detail,
+          m.status,
+          m.subtotal.toFixed(2),
+          m.tax.toFixed(2),
+          m.total.toFixed(2)
+        ]);
+      });
+
+      const dateTag = new Date().toISOString().slice(0, 10);
+      const fileName =
+        filterStatus === "CONFIRMADO"
+          ? `Dayleth_Boutique_Ventas_Confirmadas_${dateTag}.csv`
+          : `Dayleth_Boutique_Registro_Pedidos_${dateTag}.csv`;
+
+      triggerCsvDownload(fileName, rows);
+      showAlert(`Archivo descargado: ${fileName}`, "success");
+    }
+
+    function downloadInventoryCSV() {
+      const headers = [
+        "Codigo",
+        "Nombre de Prenda",
+        "Categoria",
+        "Tallas Disponibles",
+        "Colores Disponibles",
+        "Precio Unitario ($)",
+        "Stock Actual",
+        "Estado Stock"
+      ];
+
+      const rows = [headers];
+      boutiqueProducts.forEach((item) => {
+        const availSizes = getAvailableSizesForProduct(item).join(" / ") || "Agotadas";
+        const availColors = getAvailableColorsForProduct(item).join(" / ") || "Agotados";
+        rows.push([
+          item.id,
+          item.name,
+          item.category,
+          availSizes,
+          availColors,
+          item.price.toFixed(2),
+          item.quota,
+          item.quota === 0 ? "AGOTADO" : item.quota <= 3 ? "STOCK BAJO" : "DISPONIBLE"
+        ]);
+      });
+
+      const dateTag = new Date().toISOString().slice(0, 10);
+      const fileName = `Dayleth_Boutique_Inventario_${dateTag}.csv`;
+      triggerCsvDownload(fileName, rows);
+      showAlert(`Inventario descargado: ${fileName}`, "success");
+    }
+
+    function renderAdminView() {
+      const navBtn = document.getElementById("navAdminBtn");
+      const loginBox = document.getElementById("adminLoginView");
+      const dashBox = document.getElementById("adminDashboardView");
+
+      if (!isAdminLoggedIn) {
+        navBtn.textContent = "Administrador";
+        loginBox.style.display = "block";
+        dashBox.style.display = "none";
+        return;
+      }
+
+      navBtn.textContent = "Panel Admin";
+      loginBox.style.display = "none";
+      dashBox.style.display = "block";
+
+      checkExpiredOrders();
+
+      const confirmedOrders = emailsSent.filter((m) => m.status === "CONFIRMADO");
+      const pendingOrders = emailsSent.filter((m) => m.status === "PENDIENTE DE CONFIRMACIÓN");
+      const rejectedOrders = emailsSent.filter((m) => m.status === "RECHAZADO");
+      const totalRevenue = confirmedOrders.reduce((acc, m) => acc + m.total, 0);
+      const totalUnitsLeft = boutiqueProducts.reduce((acc, i) => acc + i.quota, 0);
+
+      document.getElementById("adminKpiGrid").innerHTML = `
+        <div class="kpi-card">
+          <span>Ventas Confirmadas</span>
+          <strong>$${totalRevenue.toFixed(2)}</strong>
+        </div>
+        <div class="kpi-card">
+          <span>Facturas Confirmadas</span>
+          <strong>${confirmedOrders.length}</strong>
+        </div>
+        <div class="kpi-card">
+          <span>Pendientes (Plazo 24h)</span>
+          <strong>${pendingOrders.length}</strong>
+        </div>
+        <div class="kpi-card">
+          <span>Pedidos Rechazados</span>
+          <strong>${rejectedOrders.length}</strong>
+        </div>
+        <div class="kpi-card">
+          <span>Prendas en Inventario</span>
+          <strong>${totalUnitsLeft}</strong>
+        </div>
+      `;
+
+      document.getElementById("adminInventoryBody").innerHTML = boutiqueProducts
+        .map((item) => {
+          const stockBadge =
+            item.quota === 0
+              ? `<span class="status-tag no" style="margin:0;">Agotado (0)</span>`
+              : item.quota <= 3
+              ? `<span class="status-tag pending" style="margin:0;">Bajo (${item.quota})</span>`
+              : `<span class="status-tag ok" style="margin:0;">${item.quota} disp.</span>`;
+
+          const availSizes = getAvailableSizesForProduct(item);
+          const availColors = getAvailableColorsForProduct(item);
+
+          const imgSrc = item.image || getFallbackImageByCategory(item.category, item.name);
+          const safeCat = String(item.category || "").replace(/'/g, "\\'");
+          const safeName = String(item.name || "").replace(/'/g, "\\'");
+          const safeId = String(item.id || "").replace(/'/g, "\\'");
+
+          return `
+            <tr>
+              <td>
+                <img
+                  src="${imgSrc}"
+                  alt="${item.name}"
+                  class="admin-thumb"
+                  onerror="handleImageError(this, '${safeCat}', '${safeName}')"
+                />
+              </td>
+              <td><strong>${item.id}</strong></td>
+              <td>
+                <strong>${item.name}</strong><br />
+                <span style="font-size:0.75rem;color:var(--text-muted);">${item.category}${item.isCustom ? " · Guardado" : ""}</span>
+              </td>
+              <td style="font-size:0.77rem;">
+                <div><strong>Tallas:</strong> ${item.sizes.join(", ")} <span style="color:#245c47;">(Disp: ${availSizes.join(", ") || "Ninguna"})</span></div>
+                <div><strong>Colores:</strong> ${item.colors.join(", ")} <span style="color:#245c47;">(Disp: ${availColors.join(", ") || "Ninguno"})</span></div>
+              </td>
+              <td>$${item.price.toFixed(2)}</td>
+              <td>${stockBadge}</td>
+              <td>
+                <div style="display:flex;align-items:center;gap:6px;">
+                  <button type="button" class="btn-mini" onclick="adjustStockStep('${safeId}', -1)">-</button>
+                  <input
+                    type="number"
+                    min="0"
+                    class="stock-input"
+                    value="${item.quota}"
+                    onchange="updateStockDirect('${safeId}', this.value)"
+                  />
+                  <button type="button" class="btn-mini" onclick="adjustStockStep('${safeId}', 1)">+</button>
+                </div>
+              </td>
+              <td>
+                <button type="button" class="btn-mini" style="color:var(--rose-alert-text);" onclick="deleteProductFromCatalog('${safeId}')">
+                  Eliminar
+                </button>
+              </td>
+            </tr>
+          `;
+        })
+        .join("");
+
+      const salesBody = document.getElementById("adminSalesBody");
+      if (emailsSent.length === 0) {
+        salesBody.innerHTML = `
+          <tr>
+            <td colspan="7" style="color:var(--text-muted);">Aún no hay pedidos ni ventas registradas.</td>
+          </tr>
+        `;
+      } else {
+        salesBody.innerHTML = emailsSent
+          .map((m) => {
+            const badgeClass =
+              m.status === "CONFIRMADO" ? "ok" : m.status === "PENDIENTE DE CONFIRMACIÓN" ? "pending" : "no";
+            const detailText =
+              m.itemsSummary ||
+              m.items.map((i) => `${i.name} (${i.size || "U"} / ${i.color || "-"}) x${i.quantity}`).join(" | ");
+
+            return `
+              <tr>
+                <td><strong>${m.orderCode}</strong></td>
+                <td>${m.date}</td>
+                <td>
+                  <strong>${m.customer}</strong> (${m.cedula || "S/N"})<br />
+                  <span style="font-size:0.75rem;color:var(--text-muted);">${m.to} · ${m.phone}</span>
+                </td>
+                <td style="font-size:0.78rem;">${m.paymentDetail}</td>
+                <td style="font-size:0.78rem;">${detailText}</td>
+                <td><span class="status-tag ${badgeClass}">${m.status}</span></td>
+                <td><strong>$${m.total.toFixed(2)}</strong></td>
+              </tr>
+            `;
+          })
+          .join("");
+      }
+    }
+
+    function renderFilters() {
+      const prdCats = ["Todas", ...new Set(boutiqueProducts.map((p) => p.category))];
+      if (!prdCats.includes(prdFilter)) prdFilter = "Todas";
+
+      document.getElementById("productFilters").innerHTML =
+        `<span style="font-size:0.8rem;font-weight:700;">Categorías:</span>` +
+        prdCats
+          .map(
+            (cat) =>
+              `<button class="chip-btn ${prdFilter === cat ? "active" : ""}" onclick="setPrdFilter('${cat.replace(/'/g, "\\'")}')">${cat}</button>`
+          )
+          .join("");
+    }
+
+    function setPrdFilter(cat) {
+      prdFilter = cat;
+      renderAll();
+    }
+
+    function renderCatalogCards() {
+      const grid = document.getElementById("productsGrid");
+      grid.innerHTML = "";
+
+      const filteredPrds =
+        prdFilter === "Todas" ? boutiqueProducts : boutiqueProducts.filter((p) => p.category === prdFilter);
+
+      filteredPrds.forEach((product) => {
+        const productId = product.id;
+        const sel = getIndividualSelection(product);
+        const inCat = countByCategory(product.category);
+        const availableSizes = getAvailableSizesForProduct(product);
+        const availableColors = getAvailableColorsForProduct(product);
+        const selectedComboStock = getVariantStock(product, sel.size, sel.color);
+
+        const disabledBtn = inCat >= MAX_PER_CATEGORY || product.quota <= 0 || selectedComboStock <= 0;
+        const visual = getProductVisualForColor(product, sel.color);
+
+        const card = document.createElement("article");
+        card.className = "item-card";
+        card.dataset.productId = productId;
+
+        const topWrap = document.createElement("div");
+
+        const imgWrap = document.createElement("div");
+        imgWrap.className = "product-img-wrap";
+        const imgEl = document.createElement("img");
+        imgEl.className = "base-photo";
+        imgEl.src = visual.src;
+        imgEl.alt = `${product.name} — ${sel.color}`;
+        imgEl.loading = "lazy";
+        imgEl.addEventListener("error", () => handleImageError(imgEl, product.category, product.name));
+        imgWrap.appendChild(imgEl);
+
+        const colorBadge = document.createElement("span");
+        colorBadge.className = "product-color-badge";
+        colorBadge.innerHTML = `<span class="color-dot" style="${getColorSwatchStyle(sel.color)}"></span><span>${sel.color}</span>`;
+        imgWrap.appendChild(colorBadge);
+
+        topWrap.appendChild(imgWrap);
+
+        const itemTop = document.createElement("div");
+        itemTop.className = "item-top";
+        itemTop.innerHTML = `
+          <span class="tag-cat">${product.category}</span>
+          <span class="tag-quota">Stock total: ${product.quota} · Cat: ${inCat}/${MAX_PER_CATEGORY}</span>
+        `;
+        topWrap.appendChild(itemTop);
+
+        const titleEl = document.createElement("h4");
+        titleEl.textContent = product.name;
+        topWrap.appendChild(titleEl);
+
+        const descEl = document.createElement("p");
+        descEl.textContent = product.description;
+        topWrap.appendChild(descEl);
+
+        const variantBox = document.createElement("div");
+        variantBox.className = "variant-box";
+
+        const sizeGroup = document.createElement("div");
+        sizeGroup.className = "variant-group";
+        sizeGroup.innerHTML = `
+          <div class="variant-label">
+            <span>Tallas (${product.sizes.join(", ")})</span>
+            <span>Disp: ${availableSizes.length > 0 ? availableSizes.join(", ") : "Ninguna"}</span>
+          </div>
+        `;
+        const sizePillsWrap = document.createElement("div");
+        sizePillsWrap.className = "variant-pills";
+
+        product.sizes.forEach((sz) => {
+          const sizeHasStock = availableSizes.includes(sz);
+          const isSelected = sel.size === sz;
+          const szBtn = document.createElement("button");
+          szBtn.type = "button";
+          szBtn.className = `v-pill ${isSelected ? "selected" : ""} ${!sizeHasStock ? "sold-out" : ""}`;
+          szBtn.textContent = sz;
+          szBtn.title = sizeHasStock ? `Talla ${sz} disponible` : `Talla ${sz} agotada`;
+          szBtn.addEventListener("click", (ev) => {
+            ev.stopPropagation();
+            selectSingleProductSize(productId, sz);
+          });
+          sizePillsWrap.appendChild(szBtn);
+        });
+        sizeGroup.appendChild(sizePillsWrap);
+        variantBox.appendChild(sizeGroup);
+
+        const colorGroup = document.createElement("div");
+        colorGroup.className = "variant-group";
+        colorGroup.innerHTML = `
+          <div class="variant-label">
+            <span>Colores (${product.colors.length})</span>
+            <span>Disp: ${availableColors.length > 0 ? availableColors.join(", ") : "Ninguno"}</span>
+          </div>
+        `;
+        const colorPillsWrap = document.createElement("div");
+        colorPillsWrap.className = "variant-pills";
+
+        product.colors.forEach((col) => {
+          const comboStock = getVariantStock(product, sel.size, col);
+          const colorHasAnyStock = availableColors.includes(col);
+          const isSelected = sel.color === col;
+          const colBtn = document.createElement("button");
+          colBtn.type = "button";
+          colBtn.className = `v-pill ${isSelected ? "selected" : ""} ${comboStock <= 0 ? "sold-out" : ""}`;
+          colBtn.title =
+            comboStock > 0
+              ? `${col} en talla ${sel.size}: ${comboStock} disp.`
+              : colorHasAnyStock
+              ? `${col} agotado en talla ${sel.size} (disponible en otras tallas)`
+              : `${col} agotado`;
+
+          const dot = document.createElement("span");
+          dot.className = "color-dot";
+          dot.setAttribute("style", getColorSwatchStyle(col));
+
+          const labelSpan = document.createElement("span");
+          labelSpan.textContent = col;
+
+          colBtn.appendChild(dot);
+          colBtn.appendChild(labelSpan);
+
+          colBtn.addEventListener("click", (ev) => {
+            ev.stopPropagation();
+            selectSingleProductColor(productId, col);
+          });
+          colorPillsWrap.appendChild(colBtn);
+        });
+        colorGroup.appendChild(colorPillsWrap);
+        variantBox.appendChild(colorGroup);
+
+        const stockNote = document.createElement("div");
+        stockNote.className = `variant-stock-note ${selectedComboStock <= 0 ? "out" : ""}`;
+        stockNote.textContent =
+          selectedComboStock > 0
+            ? `✓ Talla ${sel.size} · ${sel.color}: ${selectedComboStock} unidad(es) disponible(s)`
+            : `✕ Talla ${sel.size} · ${sel.color}: Agotada en esta combinación`;
+        variantBox.appendChild(stockNote);
+
+        topWrap.appendChild(variantBox);
+        card.appendChild(topWrap);
+
+        const footer = document.createElement("div");
+        footer.className = "item-footer";
+
+        const priceTag = document.createElement("span");
+        priceTag.className = "price-tag";
+        priceTag.textContent = `$${product.price.toFixed(2)}`;
+
+        const addBtn = document.createElement("button");
+        addBtn.type = "button";
+        addBtn.className = "btn-add";
+        addBtn.disabled = disabledBtn;
+
+        let buttonLabel = "Escoger prenda";
+        if (product.quota <= 0) buttonLabel = "Agotado";
+        else if (inCat >= MAX_PER_CATEGORY) buttonLabel = "Límite 3/3";
+        else if (selectedComboStock <= 0) buttonLabel = "Opción agotada";
+        addBtn.textContent = buttonLabel;
+
+        addBtn.addEventListener("click", (ev) => {
+          ev.stopPropagation();
+          addSingleProductToCart(productId);
+        });
+
+        footer.appendChild(priceTag);
+        footer.appendChild(addBtn);
+        card.appendChild(footer);
+
+        grid.appendChild(card);
+      });
+    }
+
+    function renderCartDrawer() {
+      const totalUnits = cartItems.reduce((sum, i) => sum + i.quantity, 0);
+      const { subtotal, tax, total } = computeTotals();
+
+      document.getElementById("navCartCount").textContent = String(totalUnits);
+      document.getElementById("navCartTotal").textContent = total.toFixed(2);
+      document.getElementById("drawerSubtotal").textContent = subtotal.toFixed(2);
+      document.getElementById("drawerTax").textContent = tax.toFixed(2);
+      document.getElementById("drawerTotal").textContent = total.toFixed(2);
+
+      const box = document.getElementById("cartItemsContainer");
+      if (cartItems.length === 0) {
+        box.innerHTML = `<p style="font-size:0.85rem;color:var(--text-muted);">Aún no has escogido prendas.</p>`;
+        return;
+      }
+
+      box.innerHTML = cartItems
+        .map((i) => {
+          const imgSrc = i.image || getFallbackImageByCategory(i.category, i.name);
+          const safeCat = String(i.category || "").replace(/'/g, "\\'");
+          const safeName = String(i.name || "").replace(/'/g, "\\'");
+          const safeKey = String(i.cartKey).replace(/'/g, "\\'");
+          return `
+            <div class="cart-row">
+              <div class="cart-thumb-wrap">
+                <img
+                  src="${imgSrc}"
+                  alt="${i.name}"
+                  class="cart-thumb"
+                  onerror="handleImageError(this, '${safeCat}', '${safeName}')"
+                />
+              </div>
+              <div style="flex:1;min-width:0;">
+                <div style="display:flex;justify-content:space-between;gap:8px;">
+                  <strong style="font-size:0.86rem;">${i.name}</strong>
+                  <strong style="font-size:0.86rem;color:var(--rose-dark);">$${(i.price * i.quantity).toFixed(2)}</strong>
+                </div>
+                <div style="font-size:0.75rem;color:var(--rose-dark);font-weight:700;">
+                  Talla: ${i.size} · Color: ${i.color}
+                </div>
+                <div style="font-size:0.74rem;color:var(--text-muted);">Categoría: ${i.category} · $${i.price.toFixed(2)} c/u</div>
+                <div class="qty-controls">
+                  <button class="qty-btn" onclick="changeQty('${safeKey}', -1)">-</button>
+                  <span style="font-size:0.84rem;font-weight:700;">${i.quantity}</span>
+                  <button class="qty-btn" onclick="changeQty('${safeKey}', 1)">+</button>
+                  <button class="btn-remove-item" onclick="removeFromCart('${safeKey}')">Eliminar</button>
+                </div>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    function renderCheckoutRecap() {
+      const box = document.getElementById("checkoutSummaryBox");
+      if (cartItems.length === 0) {
+        box.innerHTML = `Tu carrito está vacío. Escoge productos desde el catálogo antes de confirmar.`;
+        return;
+      }
+
+      const { subtotal, tax, total } = computeTotals();
+      const lines = cartItems
+        .map(
+          (i) =>
+            `<li><strong>${i.name}</strong> [Talla: <strong>${i.size}</strong> · Color: <strong>${i.color}</strong>] — ${i.quantity} × $${i.price.toFixed(2)} = <strong>$${(i.price * i.quantity).toFixed(2)}</strong></li>`
+        )
+        .join("");
+
+      box.innerHTML = `
+        <strong>Revisión del pedido (${cartItems.reduce((a, b) => a + b.quantity, 0)} prendas reservadas):</strong>
+        <ul style="margin:6px 0 8px 18px;">${lines}</ul>
+        <div>Subtotal: <strong>$${subtotal.toFixed(2)}</strong> · IVA (15%): <strong>$${tax.toFixed(2)}</strong> · Total: <strong>$${total.toFixed(2)}</strong></div>
+      `;
+    }
+
+    function pickMail(id) {
+      selectedMailId = id;
+      renderMailPage();
+    }
+
+    function renderOrdersTable() {
+      const tbody = document.getElementById("ordersTableBody");
+      if (!tbody) return;
+
+      if (emailsSent.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="5" style="color:var(--text-muted);">Aún no se han registrado pedidos.</td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = emailsSent
+        .map((m) => {
+          const detailText =
+            m.itemsSummary ||
+            m.items
+              .map((i) => `${i.name} [Talla: ${i.size || "U"} · Color: ${i.color || "-"}] x${i.quantity}`)
+              .join(" | ");
+          const badgeClass =
+            m.status === "CONFIRMADO" ? "ok" : m.status === "PENDIENTE DE CONFIRMACIÓN" ? "pending" : "no";
+
+          return `
+            <tr>
+              <td><strong>${m.orderCode}</strong></td>
+              <td>${m.date}</td>
+              <td>${detailText}</td>
+              <td><span class="status-tag ${badgeClass}">${m.status}</span></td>
+              <td><strong>$${m.total.toFixed(2)}</strong></td>
+            </tr>
+          `;
+        })
+        .join("");
+    }
+
+    function renderMailPage() {
+      checkExpiredOrders();
+      document.getElementById("navMailCount").textContent = String(emailsSent.length);
+      const listView = document.getElementById("mailListView");
+      const detailView = document.getElementById("mailDetailView");
+
+      renderOrdersTable();
+
+      if (emailsSent.length === 0) {
+        listView.innerHTML = `
+          <div class="mail-entry selected">
+            <div style="font-weight:700;font-size:0.86rem;">Sin facturas aún</div>
+            <div style="font-size:0.75rem;color:var(--text-muted);">Realiza un pedido y registra el pago</div>
+          </div>
+        `;
+        detailView.innerHTML = `
+          <div style="font-size:0.84rem;color:var(--text-muted);"><strong>Empresa:</strong> ${COMPANY_NAME} · <strong>RUC:</strong> ${COMPANY_RUC}</div>
+          <h2 style="font-size:1.05rem;margin:8px 0;">Esperando emisión de factura</h2>
+          <div class="invoice-paper">
+            Completa tus datos en <strong>Checkout & Pago</strong> y registra el pago para generar tu factura con RUC y código de barras.
+          </div>
+        `;
+        return;
+      }
+
+      if (!selectedMailId) {
+        selectedMailId = emailsSent[0].id;
+      }
+
+      listView.innerHTML = emailsSent
+        .map((m) => {
+          const label =
+            m.status === "CONFIRMADO"
+              ? "Confirmada"
+              : m.status === "PENDIENTE DE CONFIRMACIÓN"
+              ? "Pendiente (24h)"
+              : "Rechazada";
+          return `
+            <button class="mail-entry ${m.id === selectedMailId ? "selected" : ""}" onclick="pickMail('${m.id}')">
+              <div style="font-weight:700;font-size:0.84rem;">
+                ${m.orderCode} · ${label}
+              </div>
+              <div style="font-size:0.74rem;color:var(--text-muted);">Cliente: ${m.customer}</div>
+              <div style="font-size:0.72rem;color:var(--text-muted);">${m.date}</div>
+            </button>
+          `;
+        })
+        .join("");
+
+      const mail = emailsSent.find((m) => m.id === selectedMailId) || emailsSent[0];
+      const isConfirmed = mail.status === "CONFIRMADO";
+      const isPending = mail.status === "PENDIENTE DE CONFIRMACIÓN";
+      const barcodeCode = mail.barcodeValue || mail.orderCode;
+
+      const itemTableRows = mail.items
+        .map(
+          (i) => `
+            <tr>
+              <td>${i.id}</td>
+              <td>${i.name} (${i.category}) · <strong>Talla:</strong> ${i.size || "U"} · <strong>Color:</strong> ${i.color || "-"}</td>
+              <td>${i.quantity}</td>
+              <td>$${i.price.toFixed(2)}</td>
+              <td><strong>$${(i.price * i.quantity).toFixed(2)}</strong></td>
+            </tr>
+          `
+        )
+        .join("");
+
+      const badgeClass = isConfirmed ? "ok" : isPending ? "pending" : "no";
+      const badgeText = isConfirmed
+        ? "FACTURA CONFIRMADA"
+        : isPending
+        ? "PENDIENTE DE CONFIRMACIÓN (24 HORAS)"
+        : "PEDIDO RECHAZADO";
+
+      const actionButtonsHtml = isPending
+        ? `
+          <div class="mail-action-box no-print">
+            <button type="button" class="btn-confirm-pay" onclick="confirmOrderByClient('${mail.id}')">
+              Confirmar pedido
+            </button>
+            <button type="button" class="btn-deadline-badge" disabled>
+              Plazo de 24 horas para confirmar (${formatRemainingTime(mail.expiresAt)})
+            </button>
+          </div>
+        `
+        : "";
+
+      detailView.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:6px;" class="no-print">
+          <span class="status-tag ${badgeClass}" style="margin:0;">${badgeText}</span>
+          <button type="button" class="btn-mini" onclick="window.print()">Imprimir / Guardar PDF</button>
+        </div>
+
+        <div class="invoice-paper">
+          <div class="invoice-header">
+            <div class="invoice-company">
+              <h3>${COMPANY_NAME}</h3>
+              <div class="invoice-ruc-badge">RUC: ${COMPANY_RUC}</div>
+              <p style="font-size:0.78rem;color:var(--text-muted);">${COMPANY_ADDRESS}</p>
+              <p style="font-size:0.78rem;color:var(--text-muted);">${COMPANY_PHONE}</p>
+              <p style="font-size:0.84rem;margin-top:6px;"><strong>FACTURA N.°:</strong> ${mail.orderCode}</p>
+              <p style="font-size:0.78rem;color:var(--text-muted);"><strong>Fecha de emisión:</strong> ${mail.date}</p>
+            </div>
+
+            <div class="invoice-barcode-box">
+              <div style="font-size:0.7rem;font-weight:700;color:var(--text-muted);margin-bottom:2px;">CÓDIGO DE BARRAS DE AUTORIZACIÓN</div>
+              <svg id="invoiceBarcodeSvg"></svg>
+            </div>
+          </div>
+
+          <div class="invoice-meta-grid">
+            <div>
+              <strong>Cliente:</strong> ${mail.customer}<br />
+              <strong>Cédula / RUC:</strong> ${mail.cedula || "Consumidor Final"}
+            </div>
+            <div>
+              <strong>Correo:</strong> ${mail.to}<br />
+              <strong>Teléfono:</strong> ${mail.phone}
+            </div>
+            <div>
+              <strong>Forma de Pago:</strong><br />
+              ${mail.paymentDetail}
+            </div>
+          </div>
+
+          <table class="invoice-items-table">
+            <thead>
+              <tr>
+                <th>Cód.</th>
+                <th>Descripción de Prenda (Talla y Color)</th>
+                <th>Cant.</th>
+                <th>P. Unit.</th>
+                <th>Subtotal</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${itemTableRows}
+            </tbody>
+          </table>
+
+          <div class="invoice-totals">
+            <div>
+              <span>Subtotal 15%:</span>
+              <strong>$${mail.subtotal.toFixed(2)}</strong>
+            </div>
+            <div>
+              <span>IVA (15%):</span>
+              <strong>$${mail.tax.toFixed(2)}</strong>
+            </div>
+            <div class="grand-total">
+              <strong>TOTAL A PAGAR:</strong>
+              <strong>$${mail.total.toFixed(2)}</strong>
+            </div>
+          </div>
+
+          ${actionButtonsHtml}
+        </div>
+      `;
+
+      if (typeof JsBarcode !== "undefined" && document.getElementById("invoiceBarcodeSvg")) {
+        JsBarcode("#invoiceBarcodeSvg", barcodeCode, {
+          format: "CODE128",
+          lineColor: "#3c2f36",
+          background: "#fdf7f9",
+          width: 1.5,
+          height: 46,
+          displayValue: true,
+          fontSize: 11,
+          margin: 4
+        });
+      }
+    }
+
+    function renderAll() {
+      renderFilters();
+      renderCatalogCards();
+      renderCartDrawer();
+      renderCheckoutRecap();
+      renderMailPage();
+      renderAdminView();
+    }
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const confirmParamId = urlParams.get("confirmar");
+    if (confirmParamId) {
+      confirmOrderByClient(confirmParamId);
+      window.history.replaceState({}, document.title, window.location.pathname + "#correo");
+    }
+
+    const initialHash = window.location.hash.replace("#", "");
+    if (["inicio", "catalogo", "checkout", "correo", "admin"].includes(initialHash)) {
+      navigateTo(initialHash);
+    }
+
+    setInterval(renderMailPage, 60000);
+    renderAll();
+  </script>
+</body>
+</html>
